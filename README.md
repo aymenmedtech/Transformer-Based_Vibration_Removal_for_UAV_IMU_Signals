@@ -11,6 +11,7 @@ app.py                         Offline Streamlit demo; CPU checkpoint inference
 configs/                       Shared contract and Transformer/ablation configs
 data/processed/                Prepared inputs and generated shards (local data)
 docs/architecture_and_training.md
+eval/                           Hana's evaluation and drone test: scripts, results, report tables and figures
 notebooks/                     Final Deliverable 2 and comparison notebooks
 checkpoints/                   Transformer seeds and available baseline checkpoints
 results/                        Training curves, evaluation summaries, and baseline results

@@ -1,0 +1,81 @@
+model,seed,run,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,rmse_acc_in_mps2,rmse_gyro_in_radps,snr_gain_db,snr_gain_median_window_db,frac_windows_worse_than_input,f1_normal,f1_fault,f1_macro,fault_share_true,fault_share_pred,n_true_boundaries,boundary_err_median_ms,boundary_err_mean_ms,boundary_hit_rate,false_boundaries_in_normal_windows,pred_fingerprint
+bigru,42,bigru_seed42,test_main,time_varying,153,0.94095,1.2696,9.291,14.183,20.611,20.631,0.0065359,0.74794,0.33967,0.5438,0.18303,0.3695,146,78.125,125.48,0.50685,262,10.515
+bigru,42,bigru_seed42,test_main,overlap,153,2.9028,3.6768,10.572,17.281,12.719,13.064,0,0.79906,0.31025,0.55466,0.16729,0.28391,148,68.229,111.63,0.47297,338,10.635
+bigru,42,bigru_seed42,test_main,broadband,153,1.1689,1.4111,10.274,15.576,20.157,19.452,0,0.69444,0.32825,0.51134,0.18833,0.43698,160,78.125,138.61,0.49375,254,10.797
+bigru,42,bigru_seed42,test_main,real_source,153,1.5112,1.3209,9.1392,13.139,18.034,19.098,0,0.3504,0.54075,0.44558,0.75817,0.41349,0,,,,532,10.664
+bigru,42,bigru_seed42,test_main,ALL,612,1.8001,2.1718,9.8383,15.125,16.119,18.019,0.001634,0.68569,0.4165,0.55109,0.32421,0.37597,454,75,126.29,0.49119,1386,10.653
+bigru,42,bigru_seed42,test_unseen_freq,time_varying,612,1.0151,1.2684,10.754,15.79,21.408,20.448,0,0.7098,0.3045,0.50715,0.16898,0.41983,595,83.333,135.23,0.48235,1121,10.626
+bigru,42,bigru_seed42,test_unseen_freq,ALL,612,1.0151,1.2684,10.754,15.79,21.408,20.448,0,0.7098,0.3045,0.50715,0.16898,0.41983,595,83.333,135.23,0.48235,1121,10.626
+bigru,42,bigru_seed42,test_unseen_source,real_source (fan),306,3.7842,5.1118,10.708,15.97,9.609,8.388,0,0.45509,0.40968,0.43238,0.66667,0.29333,0,,,,1290,10.784
+bigru,42,bigru_seed42,test_unseen_source,real_source (mendeley),306,1.1493,1.4529,11.1,16.261,20.529,20.58,0,0.36629,0.59063,0.47846,0.7451,0.46998,0,,,,1168,10.619
+bigru,42,bigru_seed42,test_unseen_source,ALL,612,2.7965,3.7577,10.906,16.116,12.37,12.431,0,0.4169,0.51076,0.46383,0.70588,0.38165,0,,,,2458,10.701
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,time_varying,153,1.7514,2.336,9.291,14.183,15.28,12.843,0.026144,,,,,,,,,,,10.359
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,overlap,153,4.8733,6.6382,10.572,17.281,7.8189,5.7522,0,,,,,,,,,,,10.756
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,broadband,153,2.0376,2.6798,10.274,15.576,14.874,12.78,0.0065359,,,,,,,,,,,10.609
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,real_source,153,2.1146,2.3892,9.1392,13.139,14.008,11.067,0,,,,,,,,,,,10.503
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,ALL,612,2.9766,3.9501,9.8383,15.125,11.241,10.167,0.0081699,,,,,,,,,,,10.557
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_freq,time_varying,612,1.7765,2.3221,10.754,15.79,16.304,13.195,0.001634,,,,,,,,,,,10.525
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_freq,ALL,612,1.7765,2.3221,10.754,15.79,16.304,13.195,0.001634,,,,,,,,,,,10.525
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_source,real_source (fan),306,5.3778,7.3524,10.708,15.97,6.4886,5.2126,0.01634,,,,,,,,,,,10.951
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_source,real_source (mendeley),306,2.005,2.581,11.1,16.261,15.598,13.757,0.003268,,,,,,,,,,,10.487
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_source,ALL,612,4.0584,5.5099,10.906,16.116,9.0772,7.4668,0.0098039,,,,,,,,,,,10.719
+cnn_ae,42,cnn_ae_seed42,test_main,time_varying,153,1.1399,1.3394,9.291,14.183,19.682,19.64,0.0065359,,,,,,,,,,,10.405
+cnn_ae,42,cnn_ae_seed42,test_main,overlap,153,4.6434,6.4482,10.572,17.281,8.1291,7.6851,0,,,,,,,,,,,10.72
+cnn_ae,42,cnn_ae_seed42,test_main,broadband,153,1.5218,1.8852,10.274,15.576,17.731,16.949,0,,,,,,,,,,,10.663
+cnn_ae,42,cnn_ae_seed42,test_main,real_source,153,1.6642,1.5332,9.1392,13.139,16.992,16.878,0,,,,,,,,,,,10.552
+cnn_ae,42,cnn_ae_seed42,test_main,ALL,612,2.6432,3.5099,9.8383,15.125,12.269,15.578,0.001634,,,,,,,,,,,10.585
+cnn_ae,42,cnn_ae_seed42,test_unseen_freq,time_varying,612,1.1528,1.3201,10.754,15.79,20.749,19.972,0,,,,,,,,,,,10.56
+cnn_ae,42,cnn_ae_seed42,test_unseen_freq,ALL,612,1.1528,1.3201,10.754,15.79,20.749,19.972,0,,,,,,,,,,,10.56
+cnn_ae,42,cnn_ae_seed42,test_unseen_source,real_source (fan),306,5.2343,7.1078,10.708,15.97,6.7618,5.6011,0,,,,,,,,,,,10.91
+cnn_ae,42,cnn_ae_seed42,test_unseen_source,real_source (mendeley),306,1.5181,1.8903,11.1,16.261,18.192,18.185,0,,,,,,,,,,,10.508
+cnn_ae,42,cnn_ae_seed42,test_unseen_source,ALL,612,3.8538,5.2007,10.906,16.116,9.5605,9.4183,0,,,,,,,,,,,10.709
+no_filter,0,no_filter_seed0,test_main,time_varying,153,9.291,14.183,9.291,14.183,0,0,0,,,,,,,,,,,12.9
+no_filter,0,no_filter_seed0,test_main,overlap,153,10.572,17.281,10.572,17.281,0,0,0,,,,,,,,,,,13.56
+no_filter,0,no_filter_seed0,test_main,broadband,153,10.274,15.576,10.274,15.576,0,0,0,,,,,,,,,,,13.477
+no_filter,0,no_filter_seed0,test_main,real_source,153,9.1392,13.139,9.1392,13.139,0,0,0,,,,,,,,,,,12.861
+no_filter,0,no_filter_seed0,test_main,ALL,612,9.8383,15.125,9.8383,15.125,0,0,0,,,,,,,,,,,13.199
+no_filter,0,no_filter_seed0,test_unseen_freq,time_varying,612,10.754,15.79,10.754,15.79,0,0,0,,,,,,,,,,,13.543
+no_filter,0,no_filter_seed0,test_unseen_freq,ALL,612,10.754,15.79,10.754,15.79,0,0,0,,,,,,,,,,,13.543
+no_filter,0,no_filter_seed0,test_unseen_source,real_source (fan),306,10.708,15.97,10.708,15.97,0,0,0,,,,,,,,,,,13.683
+no_filter,0,no_filter_seed0,test_unseen_source,real_source (mendeley),306,11.1,16.261,11.1,16.261,0,0,0,,,,,,,,,,,13.7
+no_filter,0,no_filter_seed0,test_unseen_source,ALL,612,10.906,16.116,10.906,16.116,0,0,0,,,,,,,,,,,13.692
+notch_lowpass,0,notch_lowpass_seed0,test_main,time_varying,153,2.5525,3.0655,9.291,14.183,12.569,14.769,0.045752,,,,,,,,,,,10.027
+notch_lowpass,0,notch_lowpass_seed0,test_main,overlap,153,7.7612,12.192,10.572,17.281,2.933,2.3786,0.20915,,,,,,,,,,,11.659
+notch_lowpass,0,notch_lowpass_seed0,test_main,broadband,153,3.7071,5.2166,10.274,15.576,9.2946,9.329,0.039216,,,,,,,,,,,10.536
+notch_lowpass,0,notch_lowpass_seed0,test_main,real_source,153,3.6415,4.546,9.1392,13.139,8.7798,9.1774,0.052288,,,,,,,,,,,10.338
+notch_lowpass,0,notch_lowpass_seed0,test_main,ALL,612,4.8413,7.1752,9.8383,15.125,6.3802,7.727,0.086601,,,,,,,,,,,10.64
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_freq,time_varying,612,2.4939,3.0941,10.754,15.79,13.638,15.4,0.042484,,,,,,,,,,,10.218
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_freq,ALL,612,2.4939,3.0941,10.754,15.79,13.638,15.4,0.042484,,,,,,,,,,,10.218
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_source,real_source (fan),306,9.3757,13.84,10.708,15.97,1.2151,0.85892,0.2451,,,,,,,,,,,12.446
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_source,real_source (mendeley),306,3.9569,5.5021,11.1,16.261,9.2632,9.5547,0.039216,,,,,,,,,,,10.392
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_source,ALL,612,7.1959,10.532,10.906,16.116,3.6687,2.5252,0.14216,,,,,,,,,,,11.419
+transformer,0,transformer_seed0,test_main,time_varying,153,0.7676,1.0367,9.291,14.183,22.375,21.953,0,0.94445,0.76464,0.85455,0.18303,0.19886,146,21.875,35.479,0.87671,26,10.503
+transformer,0,transformer_seed0,test_main,overlap,153,2.8054,4.1548,10.572,17.281,12.13,10.629,0.0065359,0.92002,0.54791,0.73397,0.16729,0.13333,148,43.229,62.667,0.5473,84,10.542
+transformer,0,transformer_seed0,test_main,broadband,153,1.4858,2.1137,10.274,15.576,17.173,15.902,0,0.91589,0.66156,0.78872,0.18833,0.20977,160,30.729,51.696,0.75625,48,10.74
+transformer,0,transformer_seed0,test_main,real_source,153,1.7716,1.9262,9.1392,13.139,15.729,16.797,0,0.49175,0.78441,0.63808,0.75817,0.64615,0,,,,89,10.64
+transformer,0,transformer_seed0,test_main,ALL,612,1.8578,2.5746,9.8383,15.125,15.092,15.976,0.001634,0.87973,0.73308,0.80641,0.32421,0.29703,454,30.208,48.819,0.72687,247,10.606
+transformer,0,transformer_seed0,test_unseen_freq,time_varying,612,0.78556,0.95648,10.754,15.79,23.77,23.006,0,0.93345,0.71813,0.82579,0.16898,0.21301,595,22.917,43.775,0.82185,98,10.661
+transformer,0,transformer_seed0,test_unseen_freq,ALL,612,0.78556,0.95648,10.754,15.79,23.77,23.006,0,0.93345,0.71813,0.82579,0.16898,0.21301,595,22.917,43.775,0.82185,98,10.661
+transformer,0,transformer_seed0,test_unseen_source,real_source (fan),306,3.137,4.5608,10.708,15.97,10.815,9.9317,0,0.46374,0.1481,0.30592,0.66667,0.10595,0,,,,642,10.556
+transformer,0,transformer_seed0,test_unseen_source,real_source (mendeley),306,1.5661,2.3743,11.1,16.261,16.805,17.097,0,0.50973,0.83327,0.6715,0.7451,0.74735,0,,,,163,10.591
+transformer,0,transformer_seed0,test_unseen_source,ALL,612,2.4793,3.6358,10.906,16.116,12.912,13.2,0,0.47719,0.59956,0.53837,0.70588,0.42665,0,,,,805,10.574
+transformer,1,transformer_seed1,test_main,time_varying,153,0.78074,1.0622,9.291,14.183,22.186,21.913,0,0.94985,0.78981,0.86983,0.18303,0.20224,146,20.833,39.756,0.87671,30,10.523
+transformer,1,transformer_seed1,test_main,overlap,153,2.7365,4.1415,10.572,17.281,12.216,11.265,0,0.91208,0.54453,0.72831,0.16729,0.15629,148,40.104,72.424,0.55405,76,10.555
+transformer,1,transformer_seed1,test_main,broadband,153,1.3658,1.9425,10.274,15.576,17.906,16.436,0,0.89327,0.6174,0.75533,0.18833,0.2479,160,36.458,56.778,0.7625,68,10.762
+transformer,1,transformer_seed1,test_main,real_source,153,1.69,1.7542,9.1392,13.139,16.352,17.368,0,0.57261,0.83005,0.70133,0.75817,0.67281,0,,,,105,10.648
+transformer,1,transformer_seed1,test_main,ALL,612,1.7902,2.5065,9.8383,15.125,15.355,16.636,0,0.88229,0.75216,0.81722,0.32421,0.31981,454,29.167,55.145,0.73128,279,10.622
+transformer,1,transformer_seed1,test_unseen_freq,time_varying,612,0.80183,0.97525,10.754,15.79,23.598,23.059,0,0.91874,0.69248,0.80561,0.16898,0.24904,595,20.833,39.982,0.8605,129,10.676
+transformer,1,transformer_seed1,test_unseen_freq,ALL,612,0.80183,0.97525,10.754,15.79,23.598,23.059,0,0.91874,0.69248,0.80561,0.16898,0.24904,595,20.833,39.982,0.8605,129,10.676
+transformer,1,transformer_seed1,test_unseen_source,real_source (fan),306,3.0933,4.5694,10.708,15.97,10.843,9.8368,0,0.46666,0.17786,0.32226,0.66667,0.12027,0,,,,583,10.589
+transformer,1,transformer_seed1,test_unseen_source,real_source (mendeley),306,1.4943,2.2583,11.1,16.261,17.231,17.719,0,0.49941,0.84275,0.67108,0.7451,0.77681,0,,,,185,10.599
+transformer,1,transformer_seed1,test_unseen_source,ALL,612,2.4291,3.6041,10.906,16.116,13.02,13.355,0,0.47592,0.61613,0.54602,0.70588,0.44854,0,,,,768,10.594
+transformer,2,transformer_seed2,test_main,time_varying,153,0.77709,1.0342,9.291,14.183,22.35,21.829,0,0.9466,0.77492,0.86076,0.18303,0.20045,146,20.833,38.728,0.84932,26,10.508
+transformer,2,transformer_seed2,test_main,overlap,153,2.7436,4.1162,10.572,17.281,12.246,11.166,0,0.91564,0.51884,0.71724,0.16729,0.13106,148,40.625,72.463,0.58108,81,10.541
+transformer,2,transformer_seed2,test_main,broadband,153,1.4496,2.0863,10.274,15.576,17.32,16.302,0,0.90959,0.63761,0.7736,0.18833,0.21099,160,34.375,62.229,0.75,62,10.753
+transformer,2,transformer_seed2,test_main,real_source,153,1.7365,1.8858,9.1392,13.139,15.908,16.887,0,0.475,0.73134,0.60317,0.75817,0.56482,0,,,,93,10.657
+transformer,2,transformer_seed2,test_main,ALL,612,1.8199,2.5457,9.8383,15.125,15.217,16.159,0,0.86954,0.69635,0.78295,0.32421,0.27683,454,31.771,56.627,0.72687,262,10.615
+transformer,2,transformer_seed2,test_unseen_freq,time_varying,612,0.80837,0.96811,10.754,15.79,23.607,22.883,0,0.91081,0.66004,0.78543,0.16898,0.24667,595,22.917,41.155,0.82521,124,10.665
+transformer,2,transformer_seed2,test_unseen_freq,ALL,612,0.80837,0.96811,10.754,15.79,23.607,22.883,0,0.91081,0.66004,0.78543,0.16898,0.24667,595,22.917,41.155,0.82521,124,10.665
+transformer,2,transformer_seed2,test_unseen_source,real_source (fan),306,3.026,4.4579,10.708,15.97,11.05,10.108,0,0.46198,0.15538,0.30868,0.66667,0.11159,0,,,,634,10.574
+transformer,2,transformer_seed2,test_unseen_source,real_source (mendeley),306,1.5631,2.3905,11.1,16.261,16.769,17.352,0,0.488,0.80537,0.64668,0.7451,0.70403,0,,,,162,10.607
+transformer,2,transformer_seed2,test_unseen_source,ALL,612,2.4083,3.5768,10.906,16.116,13.089,13.35,0,0.47006,0.57826,0.52416,0.70588,0.40781,0,,,,796,10.59

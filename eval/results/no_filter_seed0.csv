@@ -1,0 +1,11 @@
+model,seed,run,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,rmse_acc_in_mps2,rmse_gyro_in_radps,snr_gain_db,snr_gain_median_window_db,frac_windows_worse_than_input,pred_fingerprint
+no_filter,0,no_filter_seed0,test_main,time_varying,153,9.291,14.183,9.291,14.183,0,0,0,12.9
+no_filter,0,no_filter_seed0,test_main,overlap,153,10.572,17.281,10.572,17.281,0,0,0,13.56
+no_filter,0,no_filter_seed0,test_main,broadband,153,10.274,15.576,10.274,15.576,0,0,0,13.477
+no_filter,0,no_filter_seed0,test_main,real_source,153,9.1392,13.139,9.1392,13.139,0,0,0,12.861
+no_filter,0,no_filter_seed0,test_main,ALL,612,9.8383,15.125,9.8383,15.125,0,0,0,13.199
+no_filter,0,no_filter_seed0,test_unseen_freq,time_varying,612,10.754,15.79,10.754,15.79,0,0,0,13.543
+no_filter,0,no_filter_seed0,test_unseen_freq,ALL,612,10.754,15.79,10.754,15.79,0,0,0,13.543
+no_filter,0,no_filter_seed0,test_unseen_source,real_source (fan),306,10.708,15.97,10.708,15.97,0,0,0,13.683
+no_filter,0,no_filter_seed0,test_unseen_source,real_source (mendeley),306,11.1,16.261,11.1,16.261,0,0,0,13.7
+no_filter,0,no_filter_seed0,test_unseen_source,ALL,612,10.906,16.116,10.906,16.116,0,0,0,13.692

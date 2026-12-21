@@ -1,0 +1,11 @@
+model,seed,run,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,rmse_acc_in_mps2,rmse_gyro_in_radps,snr_gain_db,snr_gain_median_window_db,frac_windows_worse_than_input,pred_fingerprint
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,time_varying,153,1.7514,2.336,9.291,14.183,15.28,12.843,0.026144,10.359
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,overlap,153,4.8733,6.6382,10.572,17.281,7.8189,5.7522,0,10.756
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,broadband,153,2.0376,2.6798,10.274,15.576,14.874,12.78,0.0065359,10.609
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,real_source,153,2.1146,2.3892,9.1392,13.139,14.008,11.067,0,10.503
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_main,ALL,612,2.9766,3.9501,9.8383,15.125,11.241,10.167,0.0081699,10.557
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_freq,time_varying,612,1.7765,2.3221,10.754,15.79,16.304,13.195,0.001634,10.525
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_freq,ALL,612,1.7765,2.3221,10.754,15.79,16.304,13.195,0.001634,10.525
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_source,real_source (fan),306,5.3778,7.3524,10.708,15.97,6.4886,5.2126,0.01634,10.951
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_source,real_source (mendeley),306,2.005,2.581,11.1,16.261,15.598,13.757,0.003268,10.487
+cnn_ae_d2,42,cnn_ae_d2_seed42,test_unseen_source,ALL,612,4.0584,5.5099,10.906,16.116,9.0772,7.4668,0.0098039,10.719
