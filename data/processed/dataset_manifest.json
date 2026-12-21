@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "sample_rate_hz": 960,
+  "block_samples": 57600,
+  "gap_samples": 1024,
+  "clean_samples": 2179052,
+  "test_blocks": [
+    1,
+    2,
+    8,
+    13,
+    33,
+    35
+  ],
+  "generator_frequency_jitter_fraction": 0.05,
+  "continuous_eval_snr_db": 5.0,
+  "train_frequency_bands_hz": {
+    "50": [
+      47.5,
+      52.5
+    ],
+    "80": [
+      76.0,
+      84.0
+    ],
+    "110": [
+      104.5,
+      115.5
+    ]
+  },
+  "test_frequency_bands_hz": {
+    "65": [
+      61.75,
+      68.25
+    ],
+    "95": [
+      90.25,
+      99.75
+    ],
+    "130": [
+      123.5,
+      136.5
+    ]
+  }
+}

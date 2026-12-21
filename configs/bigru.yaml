@@ -1,0 +1,25 @@
+# Bidirectional GRU baseline with a Normal/Fault head.
+run_name: bigru
+data:
+  processed_dir: data/processed
+model:
+  name: bigru
+  kwargs: {c: 6, hidden: 128, layers: 2, width: 64}
+loss:
+  w_time: 1.0
+  w_freq: 0.5
+  w_fault: 0.2
+  n_fft: 128
+  hop: 32
+train:
+  epochs: 40
+  batch_size: 64
+  lr: 1.0e-3
+  weight_decay: 0.0001
+  warmup_epochs: 0
+  grad_clip: 1.0
+  amp: true
+  curriculum_epochs: 0
+  curriculum_min_snr_db: 5.0
+  patience: 10
+  max_minutes: 40

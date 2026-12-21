@@ -1,0 +1,25 @@
+# Ablation 1 (Selima): Transformer without the frequency loss. python train.py --config configs/transformer_nofreq.yaml --seed 0
+run_name: transformer_nofreq
+data:
+  processed_dir: data/processed
+model:
+  name: transformer
+  kwargs: {d_model: 256, n_heads: 8, n_layers: 4, d_ff: 1024, dropout: 0.1, fault_head: true}
+loss:            # shared by every trained model (team rule 3)
+  w_time: 1.0    # MSE in time, normalized units
+  w_freq: 0.0    # ABLATION 1: no frequency loss
+  w_fault: 0.2   # class-weighted cross-entropy, Normal/Fault per sample
+  n_fft: 128
+  hop: 32
+train:
+  epochs: 120
+  batch_size: 32
+  lr: 1.0e-3                  # 3e-4 learned far too slowly with only ~80 steps per epoch
+  weight_decay: 0.01
+  warmup_epochs: 2
+  grad_clip: 1.0
+  amp: true
+  curriculum_epochs: 5        # easy windows first (SNR >= curriculum_min_snr_db), then all windows
+  curriculum_min_snr_db: 5.0
+  patience: 15                # early stop on the val denoising loss (time + freq terms)
+  max_minutes: 40             # team budget per run

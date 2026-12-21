@@ -1,0 +1,10 @@
+segment,clipped,variant,err_1s_deg,err_10s_deg,err_80s_deg
+20000-40000,0,A. R[k-1]^T w_world[k]  (USED),0.044,0.257,0.279
+20000-40000,0,B. R[k]^T w_world[k]  (naive),0.044,0.257,0.28
+20000-40000,0,C. no rotation (world gyro as body),0.049,0.268,103.579
+200000-220000,42,A. R[k-1]^T w_world[k]  (USED),0.032,0.234,0.651
+200000-220000,42,B. R[k]^T w_world[k]  (naive),0.039,0.269,0.616
+200000-220000,42,C. no rotation (world gyro as body),137.351,174.022,80.708
+400000-420000,20,A. R[k-1]^T w_world[k]  (USED),0.09,0.079,0.452
+400000-420000,20,B. R[k]^T w_world[k]  (naive),0.086,0.09,0.466
+400000-420000,20,C. no rotation (world gyro as body),126.594,176.693,60.807

@@ -1,0 +1,22 @@
+test_set,case,method,n_windows,rmse_acc_mps2,rmse_gyro_radps,snr_gain_db
+test_main,time_varying,no_filter,153,9.291,14.1833,0.0
+test_main,time_varying,notch+lowpass,153,2.5525,3.0655,12.5688
+test_main,time_varying,cnn_autoencoder,153,1.7514,2.336,15.2796
+test_main,overlap,no_filter,153,10.5725,17.281,0.0
+test_main,overlap,notch+lowpass,153,7.7612,12.1925,2.933
+test_main,overlap,cnn_autoencoder,153,4.8733,6.6382,7.8189
+test_main,broadband,no_filter,153,10.2735,15.5761,0.0
+test_main,broadband,notch+lowpass,153,3.7071,5.2166,9.2946
+test_main,broadband,cnn_autoencoder,153,2.0376,2.6798,14.8742
+test_main,real_source,no_filter,153,9.1392,13.1393,0.0
+test_main,real_source,notch+lowpass,153,3.6415,4.546,8.7798
+test_main,real_source,cnn_autoencoder,153,2.1146,2.3892,14.0077
+test_unseen_freq,time_varying,no_filter,612,10.754,15.7901,0.0
+test_unseen_freq,time_varying,notch+lowpass,612,2.4939,3.0941,13.638
+test_unseen_freq,time_varying,cnn_autoencoder,612,1.7765,2.3221,16.304
+test_unseen_source,real_source (fan),no_filter,306,10.7075,15.9697,0.0
+test_unseen_source,real_source (fan),notch+lowpass,306,9.3757,13.8404,1.2151
+test_unseen_source,real_source (fan),cnn_autoencoder,306,5.3778,7.3524,6.4886
+test_unseen_source,real_source (mendeley),no_filter,306,11.0999,16.2611,0.0
+test_unseen_source,real_source (mendeley),notch+lowpass,306,3.9569,5.5021,9.2632
+test_unseen_source,real_source (mendeley),cnn_autoencoder,306,2.005,2.581,15.5978

@@ -1,0 +1,11 @@
+checkpoint,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,snr_gain_db,f1_normal,f1_fault
+transformer_seed0,test_main,time_varying,153,0.768,1.0375,22.369,0.9444,0.7647
+transformer_seed0,test_main,overlap,153,2.806,4.1555,12.1282,0.9199,0.5478
+transformer_seed0,test_main,broadband,153,1.4869,2.115,17.1675,0.9158,0.6615
+transformer_seed0,test_main,real_source,153,1.7721,1.9274,15.7252,0.4918,0.7846
+transformer_seed0,test_main,ALL,612,1.8584,2.5755,15.0888,0.8797,0.7331
+transformer_seed0,test_unseen_freq,time_varying,612,0.7857,0.9568,23.7674,0.9334,0.7182
+transformer_seed0,test_unseen_freq,ALL,612,0.7857,0.9568,23.7674,0.9334,0.7182
+transformer_seed0,test_unseen_source,real_source (fan),306,3.1382,4.5626,10.8117,0.4637,0.1487
+transformer_seed0,test_unseen_source,real_source (mendeley),306,1.5667,2.3763,16.7988,0.5098,0.8334
+transformer_seed0,test_unseen_source,ALL,612,2.4802,3.6376,12.9081,0.4772,0.5998

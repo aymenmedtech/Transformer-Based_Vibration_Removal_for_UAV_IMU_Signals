@@ -1,0 +1,22 @@
+fs_hz: 960
+channels: [ax, ay, az, gx, gy, gz]   # body frame, m/s^2 and rad/s
+dtype: float32
+window: 1024
+stride: 512
+seed: 42
+data_protocol_version: 2
+states: {normal: 0, fault: 1}
+cases: {time_varying: 0, overlap: 1, broadband: 2, real_source: 3}
+overlap_band_hz: [5, 20]
+broadband_band_hz: [10, 200]
+split_block_seconds: 60
+split_ratio: {train: 0.70, val: 0.15, test: 0.15}
+split_gap_samples: 1024
+clip_gyro_abs: 99.9
+snr_db_range: [-5, 15]               # tune
+continuous_eval_snr_db: 5.0
+axis_gain_range: [0.5, 1.5]          # tune
+axis_delay_ms_range: [0, 5]          # tune
+gen_freq_train_hz: [50, 80, 110]
+gen_freq_test_hz: [65, 95, 130]
+gen_freq_jitter_fraction: 0.05
