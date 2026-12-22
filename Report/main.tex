@@ -1,19 +1,24 @@
-% CS495 final report. Compile from this directory with a LaTeX installation and biber.
+% CS495 final report, following the course template (CS495_Final_Project_Report_Template.pdf).
+% Compile from this directory with pdflatex (run twice for the table of contents).
 \documentclass[12pt]{article}
 \input{preamble}
 
 \begin{document}
 
+%===============================================================================
+%                                  Cover page
+%===============================================================================
 \begin{titlepage}
+    \thispagestyle{empty}
     \centering
-    \includegraphics[width=6cm]{medtech.png}\\[0.5cm]
-    {\Large \University}\\[1.2cm]
-    {\Large \textbf{Final Project Report}}\\[0.3cm]
-    {\large \CourseCode{} -- \CourseName{}}\\[1.2cm]
-    \rule{\linewidth}{0.7pt}\\[0.6cm]
-    {\LARGE \textbf{Transformer-Based Vibration Removal for UAV IMU Signals}}\\[0.6cm]
-    \rule{\linewidth}{0.7pt}\\[1.5cm]
-    {\large Prepared by}\\[0.5cm]
+    \includegraphics[width=5cm]{medtech.png}\\[0.4cm]
+    {\Large \University}\\[1.4cm]
+    {\LARGE \textbf{Final Project Report}}\\[0.3cm]
+    {\large \CourseCode{} --- \CourseName{}}\\[1.4cm]
+    \rule{\linewidth}{0.7pt}\\[0.5cm]
+    {\LARGE \textbf{Transformer-Based Vibration Removal\\[0.2cm] for UAV IMU Signals}}\\[0.5cm]
+    \rule{\linewidth}{0.7pt}\\[1.2cm]
+    {\large By}\\[0.4cm]
     {\large
         Aymen Saad\\
         Hana Gdoura\\
@@ -21,99 +26,249 @@
         Youssef Ben Moussa
     }
     \vfill
-    {\large CS495 Deep Learning Final Project}
+    {\large Defended on December 22, 2026, Evaluated By:}\\[0.6cm]
+    \begin{tabular}{lll}
+        Hichem Kallel & Professor and Dean & Lecturer\\
+        Mohamed Iheb Hergli & Teaching Assistant & Lab Instructor\\
+    \end{tabular}
 \end{titlepage}
 
-\begin{abstract}
-This project studies how to remove vibration from six-axis inertial measurement unit
-(IMU) signals used in UAV flight data, while also identifying samples associated with
-faults. The pipeline combines clean flight motion with vibration from generated and
-public sources, then trains a Transformer-based denoiser with a sample-level fault
-head. During validation, the original generator settings allowed train and test
-frequency ranges to overlap. The data protocol was corrected to prevent that overlap
-and rebuilt as version 2, and all models were retrained and evaluated on it. On the main
-test set the Transformer gains 15.3 dB in signal-to-noise ratio, against 16.1 dB for a
-bidirectional GRU and 6.4 dB for a notch and low-pass filter. The Transformer leads on
-the unseen generator frequencies (23.9 dB) and on an unseen fan source (10.8 dB), and it
-finds faults better (Fault F1 of 0.79 against 0.53). A drone attitude test shows that a
-small constant offset left by the networks makes the integrated tilt drift, which limits
-their direct use in flight.
-\end{abstract}
+%===============================================================================
+%                    Declaration and contribution statement
+%===============================================================================
+\section*{Declaration \& Contribution Statement}
 
+The undersigned students hereby declare that the present report, submitted as part of
+the CS495 - Deep Learning Final Project, represents their original work. Any external
+sources, tools, codebases, datasets, or prior research used have been duly acknowledged
+and referenced.
+
+Each student also confirms that they have contributed actively and meaningfully to the
+completion of this project. The contribution distribution and description of individual
+tasks are detailed below.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|p{3.6cm}|>{\centering\arraybackslash}p{2cm}|p{8.6cm}|}
+        \hline
+        \textbf{Student} & \textbf{Percentage} & \textbf{Tasks \& Contributions}\\
+        \hline
+        Aymen Saad & 25\% & Wrote the signal-mixing function (vibration injection and
+        fault labels). Set up the repository, built the offline Streamlit demo, and
+        assembled the report and slides.\\
+        \hline
+        Hana Gdoura & 25\% & Prepared the clean drone flight signal. Wrote the evaluator,
+        ran the classical filter reference, the overlap analysis and the drone
+        attitude test.\\
+        \hline
+        Selima Grissa & 25\% & Built the dataset and the train, validation and test
+        splits. Trained the CNN autoencoder and BiGRU comparison models and the two
+        Transformer ablations.\\
+        \hline
+        Youssef Ben Moussa & 25\% & Prepared the vibration recordings (bearing and fan
+        sources, anti-aliasing and source roles). Designed, implemented and trained the
+        main Transformer model (three seeds) and wrote the training script.\\
+        \hline
+    \end{tabular}
+\end{table}
+
+\vspace{0.8cm}
+\noindent\textbf{Signatures:}\\[0.8cm]
+\noindent Aymen Saad: \rule{6cm}{0.4pt}\\[0.9cm]
+\noindent Hana Gdoura: \rule{6cm}{0.4pt}\\[0.9cm]
+\noindent Selima Grissa: \rule{6cm}{0.4pt}\\[0.9cm]
+\noindent Youssef Ben Moussa: \rule{6cm}{0.4pt}
+
+\newpage
 \tableofcontents
 \newpage
 
+%===============================================================================
 \section{Introduction}
+%===============================================================================
 
-An IMU measures acceleration and angular velocity. On a UAV, propellers, motors, and
-mechanical faults can add vibration to these measurements. The added signal can make
-motion estimates less accurate and can hide patterns that indicate a fault.
+\paragraph{Problem domain.}
+This project belongs to deep learning for time-series signal processing. The signal is
+the output of an inertial measurement unit (IMU), the sensor that measures the
+acceleration (accelerometer, in \(\mathrm{m/s^2}\)) and the rotation rate (gyroscope,
+in \(\mathrm{rad/s}\)) of a vehicle along three axes each, giving six channels.
 
-The project goal is to build a data and learning pipeline that takes a noisy,
-six-channel IMU window and produces an estimate of the clean signal and a
-Normal/Fault label for every sample. The inputs are accelerometer axes in
-\(\mathrm{m/s^2}\) and gyroscope axes in \(\mathrm{rad/s}\). The project uses a
-Transformer denoiser, comparison models, and an offline demonstration app.
+\paragraph{Motivation.}
+On a UAV, the propellers and motors shake the frame. This vibration is added to the IMU
+measurements and can be much larger than the real motion of the drone. The flight
+controller integrates the gyroscope to know its orientation, so a corrupted signal
+leads to a wrong attitude estimate. Vibration also carries information: a damaged
+bearing or an unbalanced rotor changes the vibration pattern, so the same signal can
+reveal a fault.
 
-The report describes the data sources and split protocol, the model and training
-setup, the evaluation measures, and the results of all models retrained on the
-corrected data protocol (version 2).
+\paragraph{Real-world relevance.}
+Cleaner IMU signals are useful for attitude estimation and stabilization, for
+navigation when GPS is not available, and for predictive maintenance, where a fault is
+detected before it causes a failure. The usual solution is a fixed low-pass or notch
+filter. It works when the vibration is far from the motion frequencies, but it fails
+when both share the same frequency band, or when the motor speed changes over time.
 
-\section{Background and Related Work}
+\paragraph{Proposed solution.}
+We build a paired dataset by mixing a clean drone flight signal with vibration from
+real machine recordings and from a generator. A Transformer-based model then receives a
+window of the shaken signal, predicts the vibration and subtracts it, and labels every
+sample as Normal or Fault. The model is compared with a classical filter, a CNN
+autoencoder and a bidirectional GRU, and tested on frequencies and machines that it
+never saw during training. An offline demo application shows the result.
 
-\subsection{Task and model concepts}
+\paragraph{Report structure.}
+Section~\ref{sec:background} defines the main concepts, reviews related work, and
+describes the dataset and the evaluation metrics. Section~\ref{sec:method} presents the
+pipeline, the models, the training strategy and the experimental setup.
+Section~\ref{sec:results} gives the quantitative and qualitative results and discusses
+them critically. Section~\ref{sec:conclusion} concludes and lists future work.
 
-The target is not simply to smooth the signal. Filtering can remove useful motion
-when motion and vibration occupy the same frequency range. The model instead learns
-from paired examples: a noisy input and its corresponding clean target.
+%===============================================================================
+\section{Background}
+\label{sec:background}
+%===============================================================================
 
-A Transformer uses self-attention to combine information from different positions in
-a sequence \cite{vaswani2017attention}. In this project, short convolutions first
-extract local patterns and reduce the sequence length. Attention then provides
-context across the full window. The decoder predicts the vibration component, which
-is subtracted from the input. A second output head predicts a fault score at each
-sample.
+\subsection{Key Concepts \& Definitions}
 
-\subsection{Data sources}
+\paragraph{Supervised denoising.}
+Given a corrupted signal \(x = s + v\), where \(s\) is the clean motion and \(v\) the
+vibration, a network \(f_\theta\) is trained on pairs \((x, s)\) to output an estimate
+\(\hat{s} = f_\theta(x)\) \cite{goodfellow2016dl}. Unlike a fixed filter, the network
+learns from examples which part of the signal is vibration, even when \(s\) and \(v\)
+overlap in frequency.
 
-The clean motion signal is a public drone-flight IMU log \cite{akkmitDrone}. The
-vibration library uses the time-varying bearing recordings published by Huang and
-Baddour \cite{huangBaddour2019} and the UCI accelerometer fan dataset
-\cite{uciAccelerometer}. The fan dataset was collected using a fan with different
-weight configurations \cite{sampaio2019motor}. These are equipment vibration
-sources, not measurements from a controlled UAV flight with injected faults.
+\paragraph{Convolutional neural networks (CNNs).}
+A one-dimensional convolution slides a small learned kernel along time. It detects
+local patterns, such as one vibration cycle, with few parameters. A stride larger than
+one shortens the sequence, and a transposed convolution lengthens it again.
 
-The project also generates vibration with chosen frequency content, time variation,
-and broadband noise. The IMU noise model uses values transcribed from the Bosch
-BMI270 datasheet \cite{boschBMI270}; this is a simulation choice and does not mean
-that the flight log was collected using that exact sensor.
+\paragraph{Recurrent neural networks (RNNs) and the GRU.}
+An RNN reads a sequence step by step and keeps a hidden state \(h_t\). The gated
+recurrent unit (GRU) \cite{cho2014gru} uses an update gate \(z_t\) and a reset gate
+\(r_t\) to decide what to keep:
+\[
+    z_t = \sigma(W_z x_t + U_z h_{t-1}),\quad
+    r_t = \sigma(W_r x_t + U_r h_{t-1}),
+\]
+\[
+    \tilde{h}_t = \tanh\big(W x_t + U (r_t \odot h_{t-1})\big),\quad
+    h_t = (1 - z_t)\odot h_{t-1} + z_t \odot \tilde{h}_t .
+\]
+A bidirectional RNN \cite{schuster1997brnn} runs one RNN forwards and one backwards
+and concatenates their states, so each step sees both the past and the future of the
+window.
 
-\section{Data and Evaluation Protocol}
+\paragraph{Transformers and self-attention.}
+A Transformer \cite{vaswani2017attention} replaces recurrence with self-attention. Each
+position produces a query \(Q\), a key \(K\) and a value \(V\), and attention mixes the
+values of all positions:
+\[
+    \mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V .
+\]
+Multi-head attention runs several attention operations in parallel so that different
+heads can follow different patterns. Every position can use the whole window directly,
+and the cost grows with the square of the sequence length. Attention has no notion of
+order, so a positional embedding is added to the input.
 
-\subsection{Signal preparation}
+\paragraph{Residual learning and skip connections.}
+Residual learning \cite{he2016resnet} trains a network to predict a correction instead of
+the full output. Here the network predicts the vibration \(\hat{v}\) and the output is
+\(\hat{s} = x - \hat{v}\). U-Net style skip connections \cite{ronneberger2015unet} send
+high-resolution features from the encoder to the decoder, which keeps fine timing.
 
-All signals are represented at \(960\) Hz with six channels:
-\((a_x,a_y,a_z,g_x,g_y,g_z)\). The prepared clean flight signal contains
-2,179,052 samples. The main model uses windows of 1,024 samples (about 1.07 seconds)
-with a stride of 512 samples. Each channel is normalized using mean and standard
-deviation calculated from the training split only. Evaluation converts estimates
-back to physical units.
+\paragraph{Loss functions and optimization.}
+The mean squared error (MSE) measures the error in time. A loss on the short-time
+Fourier transform (STFT) magnitude measures the error in frequency content, as used for
+audio waveforms \cite{yamamoto2020pwg}. The cross-entropy measures the error of the
+Normal/Fault classification. The weights are optimized with AdamW
+\cite{loshchilov2019adamw}, which is Adam \cite{kingma2015adam} with decoupled weight
+decay, and a cosine learning-rate schedule \cite{loshchilov2017sgdr}.
 
-The clean signal is divided into 60-second blocks. Blocks are assigned to
-training, validation, or test, with a 1,024-sample gap at split boundaries. The
-persisted split metadata is checked for disjointness and completeness. Vibration
-source roles are also separated: the Mendeley profile D and fan recordings are
-reserved for testing, while the other Mendeley profiles are used for training or
-validation.
+\subsection{Related Work and Inspirations}
 
-\subsection{Corrected frequency protocol}
+\paragraph{Classical filtering.}
+Flight controllers usually remove vibration with low-pass and notch filters tuned to the
+motor frequency. These filters are cheap and predictable, but they assume that vibration
+and motion are in different frequency bands. They cannot separate the two when they
+overlap, and a notch must follow the motor speed when it changes.
 
-The original protocol used \(\pm20\%\) frequency jitter. This allowed the generated
-train and unseen-frequency test ranges to overlap, so the earlier
-\texttt{test\_unseen\_freq} results could not establish generalization to unseen
-frequencies. Version 2 uses \(\pm5\%\) jitter and disjoint bands:
+\paragraph{Learning-based IMU processing.}
+IONet \cite{chen2018ionet} showed that a recurrent network can learn inertial odometry
+from raw IMU data and reduce the drift of classical integration. Brossard et
+al.\ \cite{brossard2020denoising} trained a convolutional network to correct gyroscope
+measurements and obtained accurate open-loop attitude estimation. The lesson from these
+works is that a learned model can remove errors that a fixed model of the sensor does
+not capture, but that the result must be tested through integration, because small
+biases accumulate over time.
 
-\begin{table}[htbp]
+\paragraph{Denoising networks and Transformers for time series.}
+Denoising autoencoders \cite{vincent2008dae} learn to reconstruct a clean input from a
+corrupted one. U-Net encoder--decoders \cite{ronneberger2015unet} are widely used for
+signal-to-signal tasks. Transformers have been applied to multivariate time series
+\cite{zerveas2021tst} and capture long-range context better than local filters.
+
+\paragraph{Gaps addressed.}
+Most works either remove noise or detect faults, and are evaluated on the same machines
+used for training. This project (i) removes vibration and labels faults for every sample
+with one shared model, (ii) tests the model on frequencies and machines never seen in
+training, and (iii) checks the effect of denoising on the integrated drone attitude.
+
+\subsection{Dataset Description}
+
+\paragraph{Origin and sources.}
+The clean motion signal is a public drone flight IMU log \cite{akkmitDrone}. The
+vibration comes from three sources:
+\begin{itemize}
+    \item \textbf{Bearing recordings} by Huang and Baddour \cite{huangBaddour2019}: 60
+    recordings of healthy and faulty bearings under changing rotational speed, sampled
+    at 200 kHz. Used for training, validation and testing (profile D is kept for
+    testing only).
+    \item \textbf{Fan recordings} from the UCI accelerometer dataset
+    \cite{uciAccelerometer, sampaio2019motor}: 51 recordings of a fan with 3 weight
+    configurations at 17 speeds. Used for testing only, as an unseen machine.
+    \item \textbf{A vibration generator} that produces motor harmonics, resonance,
+    broadband noise and fault events with chosen frequencies. The IMU noise model uses
+    values from the Bosch BMI270 datasheet \cite{boschBMI270}; this is a simulation
+    choice and does not mean that the flight log was recorded with that sensor.
+\end{itemize}
+These are equipment vibration sources, not measurements from a UAV flight with
+injected faults.
+
+\paragraph{Structure and size.}
+All signals use six channels \((a_x,a_y,a_z,g_x,g_y,g_z)\) at 960 Hz. The prepared
+clean flight signal has 2,179,052 samples. The models use windows of 1,024 samples
+(about 1.07 s) with a stride of 512. Each window has a corrupted input, a clean target
+and a Normal/Fault label for every sample. The dataset contains 2,553 training windows
+and 607 validation windows. Three test sets contain 612 windows each:
+\texttt{test\_main} (same kinds of vibration as training), \texttt{test\_unseen\_freq}
+(generator frequencies outside the training bands) and \texttt{test\_unseen\_source}
+(the fan and the held-out bearing profile). The main test has four cases:
+time-varying motor speed, spectral overlap with the motion, broadband vibration, and
+real recorded vibration.
+
+\paragraph{Preprocessing.}
+\begin{itemize}
+    \item \textbf{Anti-aliasing.} Recordings are low-pass filtered before they are
+    downsampled to 960 Hz. Skipping this filter puts 8.8 times more power into the
+    0--480 Hz band, and that extra power is an artifact.
+    \item \textbf{Mixing.} A shared mixing function adds the vibration to the clean
+    signal at a target signal-to-noise ratio and writes the fault labels.
+    \item \textbf{Normalization.} Each channel is normalized with the mean and standard
+    deviation of the training split only. Results are converted back to physical units.
+    \item \textbf{Splits without leakage.} The clean flight is cut into 60-second blocks
+    assigned to one split, with a 1,024-sample gap at each split boundary. Each
+    vibration recording has one fixed role, and an automatic test checks that no test
+    recording reaches training.
+\end{itemize}
+
+\paragraph{Corrected frequency protocol.}
+The first version of the generator used \(\pm20\%\) frequency jitter, which made the
+training and unseen-frequency test ranges overlap. The protocol was corrected to
+\(\pm5\%\) jitter with disjoint bands (version 2, Table~\ref{tab:frequency-bands} and
+Figure~\ref{fig:v2-frequency-bands}), and all models were retrained on it.
+
+\begin{table}[H]
     \centering
     \caption{Generator fundamentals in the version 2 protocol.}
     \label{tab:frequency-bands}
@@ -127,10 +282,7 @@ frequencies. Version 2 uses \(\pm5\%\) jitter and disjoint bands:
     \end{tabular}
 \end{table}
 
-Figure~\ref{fig:v2-frequency-bands} shows the separation between the generated
-training and test frequencies.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     {\setlength{\unitlength}{0.32mm}
     \begin{picture}(430,135)
@@ -177,63 +329,90 @@ training and test frequencies.
         \put(336,73){\makebox(0,0){130}}
     \end{picture}}
     \caption{Version 2 generator frequency bands. Thin bars are training ranges;
-    thick bars are test ranges. The separated bars show that these ranges do not overlap.}
+    thick bars are test ranges. The ranges do not overlap.}
     \label{fig:v2-frequency-bands}
 \end{figure}
 
-The rebuilt version 2 data contains 2,553 training windows and 607 validation
-windows. Each of the three test sets contains 612 windows: \texttt{test\_main},
-\texttt{test\_unseen\_freq}, and \texttt{test\_unseen\_source}. The build checks
-that the frequency bands are disjoint, source roles do not leak across splits, and
-normalization matches the saved training reference.
+\paragraph{Ethical, privacy and bias considerations.}
+The data contains no personal information: it is sensor data from a drone and from
+machines, taken from public datasets that are cited above. The main bias is coverage:
+one flight log, two families of real machines and a synthetic generator. The mixtures
+are simulated, so the results may not transfer directly to a real UAV with a mounted
+sensor. Keeping the fan and one bearing profile for testing only is how we measure this
+risk.
 
-\subsection{Evaluation measures}
+\subsection{Evaluation Metrics}
 
-The main denoising measure is signal-to-noise ratio (SNR) gain:
+In all formulas \(s_i\) is the clean target, \(x_i\) the corrupted input and
+\(\hat{s}_i\) the model output, over \(N\) samples.
+
+\paragraph{SNR gain (dB).}
 \[
-    \mathrm{SNR\ gain}_{\mathrm{dB}}
+    \mathrm{SNR\ gain}
     = 10\log_{10}
-      \left(
-        \frac{\sum_i (x_{\mathrm{noisy},i}-x_{\mathrm{clean},i})^2}
-             {\sum_i (\hat{x}_i-x_{\mathrm{clean},i})^2}
-      \right),
+      \frac{\sum_i (x_i - s_i)^2}{\sum_i (\hat{s}_i - s_i)^2}.
 \]
-where \(x_{\mathrm{clean}}\) is the target and \(\hat{x}\) is the estimate. A
-positive gain means the estimate has less squared error than the noisy input. Root
-mean squared error is
-\[
-    \mathrm{RMSE}
-    = \sqrt{\frac{1}{N}\sum_{i=1}^{N}(\hat{x}_i-x_{\mathrm{clean},i})^2}.
-\]
-It is reported in physical units to show the size of the remaining signal error.
+\emph{Intuition:} how many decibels of error the model removed compared with doing
+nothing; 0 dB means no improvement, 10 dB means the error power is divided by 10.
+\emph{Relevance:} it is the main denoising measure, and it is comparable across windows
+with different vibration levels.
 
-Fault detection uses the Fault-class F1 score,
+\paragraph{RMSE.}
 \[
-    F_1 = \frac{2PR}{P+R},
+    \mathrm{RMSE} = \sqrt{\frac{1}{N}\sum_{i=1}^{N}(\hat{s}_i - s_i)^2}.
 \]
-where \(P\) is precision and \(R\) is recall. It balances missed faults and false
-alarms. Boundary precision and recall use one-to-one matches between predicted and
-reference event boundaries within 100 ms; the boundary F1 is calculated from that
-precision and recall. Continuous attitude drift is the angular difference between
-the integrated predicted orientation and reference orientation, reported in
-degrees at 1, 10, and 80 seconds. The continuous test uses 5 dB SNR. These metrics
-are implemented in the evaluator and reported in Section~5.
+\emph{Intuition:} the typical size of the remaining error. \emph{Relevance:} it is
+reported in physical units (\(\mathrm{m/s^2}\) and \(\mathrm{rad/s}\)), so it shows
+what the error means for the sensor.
 
+\paragraph{Precision, recall and F1 (Fault class).}
+With \(TP\), \(FP\) and \(FN\) the numbers of true positive, false positive and false
+negative Fault samples,
+\[
+    P = \frac{TP}{TP+FP},\qquad R = \frac{TP}{TP+FN},\qquad F_1 = \frac{2PR}{P+R}.
+\]
+\emph{Intuition:} precision measures false alarms, recall measures missed faults, and F1
+balances both. \emph{Relevance:} Fault is the minority class (about one third of the
+samples), so accuracy alone would reward a model that always predicts Normal.
+
+\paragraph{Boundary error.}
+A boundary is a time where the true label changes between Normal and Fault. Predicted
+and true boundaries are matched one to one; the metric is the median time distance of
+matched boundaries, and the fraction of true boundaries found within 100 ms.
+\emph{Intuition:} how precisely the model says when a fault starts or ends.
+\emph{Relevance:} a maintenance system needs the time of the fault, not only its
+presence.
+
+\paragraph{Attitude drift.}
+The cleaned gyroscope is integrated from the true starting orientation, and the angle
+between the estimated and true orientation (or tilt) is reported after 1, 10 and 80 s.
+\emph{Intuition:} it shows what a flight controller would get from the cleaned signal.
+\emph{Relevance:} small constant errors are invisible in the SNR but grow without bound
+after integration, so this test checks the practical value of denoising.
+
+%===============================================================================
 \section{Methodology}
+\label{sec:method}
+%===============================================================================
 
-\subsection{Pipeline}
+\subsection{System Architecture Overview}
 
-The pipeline has four steps:
+The pipeline goes from raw data to evaluation and inference
+(Figure~\ref{fig:project-pipeline}):
 \begin{enumerate}
-    \item Prepare the clean flight signal and vibration sources at 960 Hz.
-    \item Generate paired noisy and clean windows using the shared project contract.
-    \item Train a denoising model and its sample-level fault head.
-    \item Evaluate protocol-compatible checkpoints and use the offline demo for
-    inference.
+    \item \textbf{Preprocessing:} prepare the clean flight signal and the vibration
+    sources at 960 Hz, with anti-aliasing and fixed source roles.
+    \item \textbf{Injection:} mix them into paired corrupted and clean windows with
+    fault labels, using one shared contract file.
+    \item \textbf{Training:} train each model with the shared loss and save a checkpoint
+    that contains the weights, the configuration and the normalization statistics.
+    \item \textbf{Evaluation:} run every checkpoint on the three test sets, convert back
+    to physical units, and compute the metrics and the drone test.
+    \item \textbf{Interface:} an offline Streamlit demo loads a checkpoint and runs it on
+    CPU.
 \end{enumerate}
-Figure~\ref{fig:project-pipeline} summarizes the data and inference flow.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     {\setlength{\unitlength}{0.32mm}
     \begin{picture}(430,150)
@@ -255,26 +434,40 @@ Figure~\ref{fig:project-pipeline} summarizes the data and inference flow.
     \label{fig:project-pipeline}
 \end{figure}
 
-\subsection{Transformer denoiser}
+All models follow one interface: the input is a batch of windows of shape
+\(B \times 1024 \times 6\), and the outputs are the cleaned signal
+(\(B \times 1024 \times 6\)) and the Normal/Fault scores (\(B \times 1024 \times 2\)),
+or nothing for a model without a fault head. This lets the same evaluator run on every
+model.
 
-The input is a normalized window with shape \(1024 \times 6\). The convolutional
-stem uses three one-dimensional convolutions with kernel sizes 7, 5, and 5, and
-channels 64, 128, and 256. Two strided layers reduce the sequence from 1,024 to 256
-positions. The Transformer encoder has four pre-normalization layers, eight
-attention heads, width 256, and a feed-forward width of 1,024. A learned positional
-embedding supplies the order of the positions.
+\subsection{Models Used}
 
-The decoder upsamples back to 1,024 samples and uses skip connections to retain
-fine timing information. It estimates vibration \(\hat{v}\), and the cleaned
-signal is calculated as
-\[
-    \hat{x} = x - \hat{v}.
-\]
-The fault head produces Normal/Fault scores for each sample. The model has about
-3.84 million parameters. Figure~\ref{fig:model-architecture} shows the
-encoder, convolutional decoder, skip features, and two output heads.
+All models are designed and trained from scratch. No pretrained model is used, because
+we found no pretrained model for six-axis IMU vibration at 960 Hz.
 
-\begin{figure}[htbp]
+\paragraph{Main model: Transformer denoiser (3.84 M parameters).}
+The model has three parts (Figure~\ref{fig:model-architecture}).
+\begin{itemize}
+    \item \textbf{Encoder.} A convolutional stem of three one-dimensional convolutions
+    (kernels 7, 5, 5; channels 64, 128, 256; GroupNorm and GELU). The last two have
+    stride 2, so the sequence goes from 1,024 to 256 positions. One vibration cycle at
+    50--200 Hz lasts 5 to 19 samples, which suits short convolutions, and the shorter
+    sequence makes attention 16 times cheaper. A learned positional embedding is
+    added, followed by a Transformer encoder with 4 pre-normalization layers, 8 heads,
+    width 256 and feed-forward width 1,024. Each position covers about 4 ms and can
+    attend to the whole 1.07 s window, which lets the model follow a drifting motor
+    speed and separate vibration from motion in the same band.
+    \item \textbf{Denoising decoder.} Two transposed convolutions bring the sequence
+    back to 512 and 1,024 positions; each is followed by a convolution that also
+    receives the stem features at the same resolution (skip connections). A final
+    \(1\times1\) convolution predicts the vibration \(\hat{v}\), and the output is
+    \(\hat{s} = x - \hat{v}\). Predicting only what to remove is easier, and the
+    model starts close to the identity.
+    \item \textbf{Fault head.} A convolution (kernel 9) and a \(1\times1\) convolution
+    on the full-resolution decoder features give Normal/Fault scores for every sample.
+\end{itemize}
+
+\begin{figure}[H]
     \centering
     {\setlength{\unitlength}{0.32mm}
     \begin{picture}(430,165)
@@ -293,53 +486,111 @@ encoder, convolutional decoder, skip features, and two output heads.
         \put(238,72){\line(1,0){120}}
         \put(238,72){\vector(0,-1){15}}
         \put(358,72){\vector(0,-1){15}}
-        \put(188,15){\framebox(100,42){\scriptsize\shortstack{\textbf{Denoising head}\\\(\hat{x}=x-\hat{v}\)}}}
+        \put(188,15){\framebox(100,42){\scriptsize\shortstack{\textbf{Denoising head}\\\(\hat{s}=x-\hat{v}\)}}}
         \put(308,15){\framebox(100,42){\scriptsize\shortstack{\textbf{Fault head}\\Normal/Fault\\per sample}}}
     \end{picture}}
-    \caption{Model structure. The Transformer is encoder-only; the upsampling decoder
-    and both output heads use convolutional layers.}
+    \caption{Transformer denoiser. The Transformer is encoder-only; the upsampling
+    decoder and both output heads use convolutional layers.}
     \label{fig:model-architecture}
 \end{figure}
 
-\subsection{Training and comparisons}
+\paragraph{Comparison models.}
+\begin{itemize}
+    \item \textbf{Notch + low-pass filter} (no learning): for each window, the strongest
+    vibration peak is removed with a notch filter, then a low-pass filter is applied.
+    \item \textbf{CNN autoencoder}: three strided convolutions (32, 64, 128 channels)
+    down to 128 positions, then three transposed convolutions back to 1,024 samples. It
+    has no fault head.
+    \item \textbf{BiGRU denoiser}: a strided convolution (64 channels, 512 positions),
+    a two-layer bidirectional GRU with 128 hidden units per direction, a transposed
+    convolution back to 1,024 samples, a denoising output and a fault head.
+\end{itemize}
 
-The shared training objective is
+\paragraph{Ablations.}
+Two variants of the Transformer remove one ingredient each: one is trained without the
+frequency loss, and one without the fault head (denoising only).
+
+\subsection{Training Strategy}
+
+\paragraph{Loss function.}
+All trained models use the same loss, so that the comparison is fair:
 \[
-    L = L_{\mathrm{time}} + 0.5L_{\mathrm{frequency}}
-        + 0.2L_{\mathrm{fault}}.
+    L = 1.0\,L_{\mathrm{time}} + 0.5\,L_{\mathrm{freq}} + 0.2\,L_{\mathrm{fault}},
 \]
-The time term is mean squared error on normalized signals. The frequency term is
-the L1 distance between log-magnitude short-time Fourier transforms. The fault
-term is class-weighted cross-entropy.
+\[
+    L_{\mathrm{time}} = \frac{1}{N}\sum_i(\hat{s}_i - s_i)^2,\qquad
+    L_{\mathrm{freq}} = \frac{1}{M}\sum_{f,t}\Big|\log\big(1+|S_{\hat{s}}(f,t)|\big)
+                         - \log\big(1+|S_{s}(f,t)|\big)\Big|,
+\]
+where \(S\) is the STFT (Hann window of 128 samples, giving 7.5 Hz bins, and hop 32)
+and \(M\) the number of time--frequency bins. The frequency term penalizes vibration
+peaks that are small in time but clear in the spectrum; the logarithm stops the largest
+peak from dominating. \(L_{\mathrm{fault}}\) is the cross-entropy weighted by inverse
+class frequency (Normal 0.76, Fault 1.48), because Fault is the minority class. All
+terms are computed on normalized signals.
 
-The main Transformer configuration uses AdamW \cite{loshchilov2019adamw}, a
-learning rate of \(10^{-3}\), batch size 32, weight decay 0.01, gradient clipping
-at 1.0, two warm-up epochs, and a cosine learning-rate schedule. The first five
-epochs use windows with SNR of at least 5 dB, after which all training windows are
-used. Model selection is based on validation denoising loss, not the combined loss,
-because the fault head showed signs of overfitting in earlier runs.
+\paragraph{Optimizer and schedule.}
+The Transformer uses AdamW with learning rate \(10^{-3}\), weight decay 0.01 and
+gradient clipping at 1.0. The learning rate grows linearly for 2 warm-up epochs and then
+follows a cosine decay to zero. A first test with \(3\times10^{-4}\) learned too slowly
+with only about 80 steps per epoch. Training uses mixed precision.
 
-The project includes a CNN autoencoder and a bidirectional GRU as learned
-comparisons, a notch-plus-low-pass filter baseline, and two Transformer ablations:
-one without the frequency loss and one without the fault head. All comparison
-models and both ablations were retrained on version 2 with the same objective and
-120 epochs. The Transformer was trained with three seeds; the other models with one.
+\paragraph{Curriculum.}
+The first 5 epochs use only easy windows (SNR of at least 5 dB, 1,250 windows), so the
+model first learns what motion looks like; all windows are used after that.
 
-\subsection{Implementation and demonstration}
+\paragraph{Batch size, epochs and early stopping.}
+The Transformer and its ablations use batch size 32 and up to 120 epochs; the BiGRU uses
+batch size 64 and 40 epochs, and the CNN batch size 64 and 60 epochs. The checkpoint
+kept is the epoch with the lowest validation \emph{denoising} loss (time and frequency
+terms), with early stopping after 15 epochs without improvement. In the first runs the
+model was selected on the total loss: the fault head memorized the training windows,
+its validation cross-entropy rose after about 25 epochs, and early stopping cut
+training at epochs 41--51 while denoising was still improving. Selecting on the
+denoising loss let all three Transformer seeds train the full 120 epochs and raised the
+SNR gain on the main test from 12.7 to 15.2 dB. The Transformer is trained with three
+seeds (0, 1, 2); the other models with one.
 
-The data builder and evaluator are Python scripts, and model training uses
-PyTorch. The project includes an offline Streamlit demo that can show synthetic
-signals or run a compatible uploaded checkpoint on CPU. The demo is an interface
-for inference; it is not a physical UAV flight test.
+\paragraph{Training pseudocode.}
+\begin{enumerate}
+    \item Load the configuration, the normalization statistics and the train and
+    validation windows; check that the dataset protocol matches the contract.
+    \item Compute the class weights from the training labels.
+    \item For each epoch: use the easy windows during the curriculum epochs, otherwise
+    all windows. For each batch, compute the output and the loss, back-propagate, clip
+    the gradients, update the weights and the learning rate.
+    \item Evaluate on the validation set. If the denoising loss improved, save the best
+    checkpoint. Always save a resume checkpoint.
+    \item Stop after 15 epochs without improvement, after the time budget, or at the last
+    epoch.
+\end{enumerate}
 
+\subsection{Experimental Setup}
+
+\paragraph{Hardware.}
+Training ran on an NVIDIA GeForce RTX 3060 Ti GPU. One Transformer run of 120 epochs
+takes about 6 minutes; the demo and all evaluation scripts also run on a CPU.
+
+\paragraph{Software.}
+Python 3.12 with PyTorch 2.6 \cite{paszke2019pytorch} for the models and training,
+NumPy 2.1, SciPy 1.14 and pandas 2.2 for signal processing and results, Matplotlib 3.9
+for figures, PyYAML for the configuration files, and Streamlit 1.50 for the demo. All
+versions are pinned in the repository, and 13 unit tests check the data protocol and the
+demo.
+
+%===============================================================================
 \section{Results and Discussion}
+\label{sec:results}
+%===============================================================================
 
-\subsection{Denoising on version 2}
+\subsection{Quantitative Results}
 
-Table~\ref{tab:v2-snr} gives the SNR gain of every model on the three test sets. The
-Transformer values are means and standard deviations over three seeds.
+\paragraph{Denoising.}
+Table~\ref{tab:v2-snr} and Figure~\ref{fig:snr-bars} give the SNR gain of every model on
+the three test sets. The Transformer values are the mean and standard deviation over
+three seeds.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{SNR gain (dB) on protocol version 2. Higher is better.}
     \label{tab:v2-snr}
@@ -360,25 +611,29 @@ Transformer values are means and standard deviations over three seeds.
     \end{tabular}
 \end{table}
 
-All three networks beat the filter in every case. On the main test the BiGRU removes
-slightly more vibration than the Transformer, including the overlap case. The
-Transformer leads when the motor speed drifts, on the generator frequencies that are
-now fully outside the training bands, and on the fan, which was never seen in training.
-These Transformer values are close to the version 1 run (15.2 dB on the main test and
-23.7 dB on the unseen frequencies), so the earlier frequency overlap did not inflate
-them.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{snr_gain_by_case.png}
+    \caption{SNR gain per test case. Error bars on the Transformer show the spread over
+    three seeds.}
+    \label{fig:snr-bars}
+\end{figure}
 
-\subsection{Fault detection}
+On the main test set, the RMSE drops from 9.84 \(\mathrm{m/s^2}\) (accelerometer) and
+15.12 \(\mathrm{rad/s}\) (gyroscope) without filtering to 4.83 and 7.16 with the filter,
+1.77 and 2.20 with the BiGRU, and \(1.81 \pm 0.02\) and \(2.53 \pm 0.01\) with the
+Transformer.
 
-On the main test the Transformer reaches a Fault-class F1 of \(0.79 \pm 0.02\), against
-0.53 for the BiGRU. Its median boundary error is 28 ms, and 77\% of the true boundaries
-are found within 100 ms (BiGRU: 111 ms and 34\%). On the unseen frequencies the F1 is
-\(0.71 \pm 0.07\). On the fan it falls to \(0.16 \pm 0.01\), which suggests that the
-fault head learned the training machines rather than faults in general.
+\paragraph{Fault detection.}
+On the main test the Transformer reaches a Fault-class F1 of \(0.79 \pm 0.02\),
+against 0.53 for the BiGRU. Its median boundary error is 28 ms, and 77\% of the true
+boundaries are found within 100 ms (BiGRU: 111 ms and 34\%). On the unseen frequencies
+the F1 is \(0.71 \pm 0.07\). On the fan it falls to \(0.16 \pm 0.01\).
 
-\subsection{Ablations}
+\paragraph{Ablations.}
+Table~\ref{tab:ablations} shows the two ablations.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Transformer ablations, SNR gain (dB), one seed each.}
     \label{tab:ablations}
@@ -393,13 +648,24 @@ fault head learned the training machines rather than faults in general.
     \end{tabular}
 \end{table}
 
-Removing the frequency loss lowers the gain on every test set, so that term helps
-denoising. Removing the fault head raises the gain by about 1 dB: the shared encoder
-spends part of its capacity on the fault labels. The fault head therefore has a cost
-in denoising quality.
+\paragraph{Error analysis.}
+Figure~\ref{fig:overlap} groups the test windows by how strong the vibration is compared
+with the motion inside the motion band (1--20 Hz). Once the vibration in that band is
+comparable to the motion (ratio above about \(-20\) dB), the filter keeps only 2 to
+10 dB of gain, while the BiGRU and the Transformer keep 13 to 19 dB. The Transformer has
+the highest gain when the vibration is far from the motion; the BiGRU is slightly ahead
+in most of the overlapping groups.
 
-\subsection{Drone attitude test}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{overlap_analysis.png}
+    \caption{Results grouped by the vibration-to-motion ratio in the 1--20 Hz band. Top:
+    SNR gain. Middle: remaining error compared with the motion. Bottom: number of
+    windows per group.}
+    \label{fig:overlap}
+\end{figure}
 
+\paragraph{Drone attitude test.}
 The cleaned gyroscope was integrated from the true starting attitude, as a flight
 controller would. On the mixed condition the median tilt error after 10 s is
 \(7.0^\circ\) for the shaken input, \(3.5^\circ\) for the filter, \(33.1^\circ\) for
@@ -409,67 +675,193 @@ time, but the offset adds up. Removing the mean offset as a diagnostic brings th
 networks to about \(8^\circ\) at 10 s, and the Transformer to \(18.2^\circ\) at 80 s,
 below the filter (\(24.5^\circ\)).
 
-\begin{figure}[htbp]
+\subsection{Qualitative Results}
+
+\paragraph{Sample prediction.}
+Figure~\ref{fig:drone-example} shows 2 s of one gyroscope axis in the overlap
+condition. The corrupted signal (grey) swings by more than \(\pm 15\ \mathrm{rad/s}\).
+The filter (orange) still follows much of the vibration, while the Transformer output
+(blue) stays close to the clean target, with a small residual offset.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{drone_example.png}
+    \caption{Sample prediction: gyroscope \(x\) before and after cleaning, overlap
+    condition.}
+    \label{fig:drone-example}
+\end{figure}
+
+\paragraph{Training curves.}
+Figure~\ref{fig:v2-curves} shows the training of the three Transformer seeds. The
+validation time and frequency errors keep decreasing until the learning rate reaches
+zero, while the validation fault cross-entropy rises after about 30 epochs, which is the
+over-confidence of the fault head discussed below. The jump at epoch 6 is the end of
+the curriculum.
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{curves_transformer.png}
     \caption{Transformer training curves on protocol version 2, mean of three seeds.}
     \label{fig:v2-curves}
 \end{figure}
 
-\subsection{Limitations}
+\paragraph{Final interface and inference.}
+Figure~\ref{fig:app} shows the offline demo. The user selects a vibration scenario, a
+duration, a seed and a channel, and can upload a checkpoint such as
+\texttt{transformer\_seed0.pt}. The app then runs inference on the CPU and shows the
+corrupted, cleaned and clean signals, their frequency content, the Normal/Fault
+timeline and the gyroscope drift. Without a checkpoint, it shows a low-pass baseline
+that is clearly labelled as such.
 
-The CNN, BiGRU and ablations have one run each. The fault head memorizes the training
-machines and fails on the fan. The offset left by the networks makes them unsuitable
-for attitude estimation without a correction. The drone test uses the gyroscope only,
-on about two minutes of flight. The project uses public vibration recordings and
-simulated mixtures; it does not establish performance on a real UAV with a mounted
-sensor under flight conditions.
-
-\section{Conclusion and Next Steps}
-
-The project provides a reproducible pipeline for pairing UAV flight IMU motion
-with vibration, training a denoiser and fault head, and evaluating compatible
-checkpoints. A frequency overlap in the original generated-data protocol was
-identified and fixed. Version 2 now separates the generator-frequency bands and
-records the protocol in its manifest.
-
-All models were retrained and evaluated on the corrected protocol. The networks beat
-the classical filter on every test set; the Transformer generalizes best to new
-frequencies and sources and detects faults best, while the BiGRU removes slightly more
-vibration on the main test. The next steps are to add a loss on the mean of each
-window to remove the offset, to train several runs of every model, to mix fresh
-vibration from more machines into training, and to test the denoiser inside a
-sensor-fusion filter on real flights.
-
-\section*{Team Contributions}
-\addcontentsline{toc}{section}{Team Contributions}
-
-The responsibilities below follow the supplied task-division and team-task
-documents. No contribution percentages were specified, so none are assigned here.
-
-\begin{table}[htbp]
+\begin{figure}[H]
     \centering
-    \begin{tabular}{p{4cm}p{10.7cm}}
-        \hline
-        Student & Contributions recorded in the team documents\\
-        \hline
-        Aymen Saad & Wrote the signal-mixing function; responsible for the
-        repository, demo, and report in the final phase.\\[0.35cm]
-        Hana Gdoura & Prepared the clean drone signal; responsible for evaluation
-        and the drone test in the final phase.\\[0.35cm]
-        Selima Grissa & Built the dataset and splits and produced initial baseline
-        results; responsible for comparison models and ablations in the final
-        phase.\\[0.35cm]
-        Youssef Ben Moussa & Prepared vibration recordings; responsible for the
-        main Transformer model and training in the final phase.\\
-        \hline
-    \end{tabular}
-\end{table}
+    \includegraphics[width=\linewidth]{app_interface.png}
+    \caption{Screenshot of the offline Streamlit demo (demo mode, time-varying
+    scenario).}
+    \label{fig:app}
+\end{figure}
 
+\subsection{Critical Discussion}
+
+\paragraph{Strengths.}
+All three networks beat the classical filter in every test case, and the gap is largest
+when vibration and motion overlap (12.3 dB against 2.9 dB for the Transformer). The
+Transformer generalizes best: it leads when the motor speed changes, on generator
+frequencies fully outside the training bands (23.9 dB), and on the fan, a machine never
+seen in training (10.8 dB). Attention over the whole window lets it follow a frequency
+that changes inside the window. It is also clearly the best fault detector (F1 0.79
+against 0.53, boundary error 28 ms against 111 ms). The standard deviation over the
+three seeds is at most 0.3 dB, much less than the gaps between models, so the ranking is
+not due to chance.
+
+\paragraph{Why some models performed better.}
+On the main test the BiGRU removes slightly more vibration (16.1 against 15.3 dB). The
+ablation without the fault head reaches 16.3 dB, so the gap comes mostly from the shared
+encoder spending part of its capacity on fault labels; the Transformer trades about
+1 dB of denoising for much better fault detection. Removing the frequency loss lowers
+the gain on every test set (by 4.2 dB on the unseen frequencies), so this term helps,
+especially to generalize to new frequencies.
+
+\paragraph{Limitations and potential biases.}
+The fault head memorizes the training machines: its training cross-entropy goes to zero
+and it fails on the fan (F1 0.16). The networks leave a small constant offset that makes
+the integrated attitude drift, so they cannot be used directly for attitude estimation.
+On the synthetic signals of the demo app, which are not drawn from the test data, the
+Transformer output is noisier and the fault is not detected, which confirms that the
+model depends on the training distribution. The data is biased towards one flight log
+and a few machines, and the CNN, BiGRU and ablations have one run each.
+
+\paragraph{Unexpected findings.}
+The first training runs stopped too early because of the fault loss, and fixing the
+model-selection rule mattered more than any change to the architecture (+2.5 dB). The
+drone test also showed that a better SNR does not always give a better attitude: the
+filter, with a much worse SNR, drifts less because it adds no offset.
+
+%===============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%===============================================================================
+
+\paragraph{Main findings.}
+A Transformer denoiser trained on paired windows removes 15.3 dB of vibration on the
+main test set, against 6.4 dB for a notch and low-pass filter, and it generalizes best
+to unseen frequencies (23.9 dB) and to an unseen machine (10.8 dB). It also labels faults
+far better than the BiGRU. The BiGRU removes slightly more vibration on the main test.
+
+\paragraph{What worked and what did not.}
+Learned models clearly beat fixed filters when vibration overlaps the motion. The
+frequency loss and selecting the model on the denoising loss both helped. The fault head
+did not generalize to the unseen fan, and the constant offset of the networks makes
+the integrated attitude drift.
+
+\paragraph{Contribution.}
+The project provides a reproducible pipeline: a paired dataset with leakage checks and a
+corrected frequency protocol, a shared model interface and loss, a Transformer that
+denoises and detects faults with one model, a fair comparison with baselines and
+ablations, a drone attitude test, and an offline demo.
+
+\paragraph{Validity threats and mitigation.}
+\begin{itemize}
+    \item \emph{Data leakage:} block splits with gaps, fixed source roles and automatic
+    tests.
+    \item \emph{Overlapping train and test frequencies:} detected in version 1 and fixed
+    in version 2 with disjoint bands; all models were retrained.
+    \item \emph{Luck of one run:} three seeds for the main model, with a standard
+    deviation of at most 0.3 dB.
+    \item \emph{Unfair comparison:} same data, same loss and same evaluator for all
+    models.
+    \item \emph{Simulated data:} unseen machines are used for testing, but the results are
+    not yet confirmed on a real UAV with a mounted sensor.
+\end{itemize}
+
+\paragraph{Future directions.}
+Add a loss on the mean of each window to remove the offset, train several runs of every
+model, generate fresh vibration at every epoch and use more machines to make the fault
+head generalize, and test the denoiser inside a sensor-fusion filter on real flights.
+
+%===============================================================================
 \begin{thebibliography}{99}
+%===============================================================================
+\bibitem{goodfellow2016dl}
+I. Goodfellow, Y. Bengio, and A. Courville, \textit{Deep Learning}. MIT Press, 2016.
+
 \bibitem{vaswani2017attention}
 A. Vaswani et al., ``Attention Is All You Need,''
 \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+
+\bibitem{cho2014gru}
+K. Cho et al., ``Learning Phrase Representations using RNN Encoder--Decoder for
+Statistical Machine Translation,'' in \textit{Proc. EMNLP}, 2014.
+
+\bibitem{schuster1997brnn}
+M. Schuster and K. K. Paliwal, ``Bidirectional Recurrent Neural Networks,''
+\textit{IEEE Transactions on Signal Processing}, vol. 45, no. 11, 1997.
+
+\bibitem{he2016resnet}
+K. He, X. Zhang, S. Ren, and J. Sun, ``Deep Residual Learning for Image Recognition,''
+in \textit{Proc. CVPR}, 2016.
+
+\bibitem{ronneberger2015unet}
+O. Ronneberger, P. Fischer, and T. Brox, ``U-Net: Convolutional Networks for Biomedical
+Image Segmentation,'' in \textit{Proc. MICCAI}, 2015.
+
+\bibitem{vincent2008dae}
+P. Vincent, H. Larochelle, Y. Bengio, and P.-A. Manzagol, ``Extracting and Composing
+Robust Features with Denoising Autoencoders,'' in \textit{Proc. ICML}, 2008.
+
+\bibitem{yamamoto2020pwg}
+R. Yamamoto, E. Song, and J.-M. Kim, ``Parallel WaveGAN: A Fast Waveform Generation
+Model Based on Generative Adversarial Networks with Multi-Resolution Spectrogram,'' in
+\textit{Proc. ICASSP}, 2020.
+
+\bibitem{chen2018ionet}
+C. Chen, X. Lu, A. Markham, and N. Trigoni, ``IONet: Learning to Cure the Curse of
+Drift in Inertial Odometry,'' in \textit{Proc. AAAI}, 2018.
+
+\bibitem{brossard2020denoising}
+M. Brossard, S. Bonnabel, and A. Barrau, ``Denoising IMU Gyroscopes With Deep Learning
+for Open-Loop Attitude Estimation,'' \textit{IEEE Robotics and Automation Letters},
+vol. 5, no. 3, 2020.
+
+\bibitem{zerveas2021tst}
+G. Zerveas et al., ``A Transformer-based Framework for Multivariate Time Series
+Representation Learning,'' in \textit{Proc. ACM SIGKDD}, 2021.
+
+\bibitem{kingma2015adam}
+D. P. Kingma and J. Ba, ``Adam: A Method for Stochastic Optimization,''
+International Conference on Learning Representations, 2015.
+
+\bibitem{loshchilov2019adamw}
+I. Loshchilov and F. Hutter, ``Decoupled Weight Decay Regularization,''
+International Conference on Learning Representations, 2019.
+
+\bibitem{loshchilov2017sgdr}
+I. Loshchilov and F. Hutter, ``SGDR: Stochastic Gradient Descent with Warm Restarts,''
+International Conference on Learning Representations, 2017.
+
+\bibitem{paszke2019pytorch}
+A. Paszke et al., ``PyTorch: An Imperative Style, High-Performance Deep Learning
+Library,'' \textit{Advances in Neural Information Processing Systems}, vol. 32, 2019.
 
 \bibitem{akkmitDrone}
 akkmit, ``Drone Flight IMU Sensors Log,'' Kaggle.
@@ -490,10 +882,6 @@ doi: 10.3390/s19194342.
 \bibitem{boschBMI270}
 Bosch Sensortec, \textit{BMI270 6-Axis Smart Low-Power Inertial Measurement Unit
 Datasheet}, BST-BMI270-DS000, Rev. 1.2.
-
-\bibitem{loshchilov2019adamw}
-I. Loshchilov and F. Hutter, ``Decoupled Weight Decay Regularization,''
-International Conference on Learning Representations, 2019.
 \end{thebibliography}
 
 \end{document}

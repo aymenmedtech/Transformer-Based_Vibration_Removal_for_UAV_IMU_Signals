@@ -16,15 +16,26 @@
 
 % --- Graphics & Figures ---
 \usepackage{graphicx}
-\graphicspath{{./images/}{../figures/}}
+\graphicspath{{./images/}{../figures/}{../eval/figures/}}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{float}
 
-\pagestyle{plain}
+% --- Running header, as in the course template ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small CS495 --- Deep Learning}
+\fancyhead[R]{\small Final Project Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+% --- Tables ---
+\usepackage{array}
 
 % --- Custom Commands ---
-\newcommand{\University}{Mediterranean Institute of Technology (MedTech)}
+\newcommand{\University}{South Mediterranean University}
 \newcommand{\CourseCode}{CS495}
 \newcommand{\CourseName}{Deep Learning}
 \newcommand{\ProjectTitle}{\textbf{Deep Learning Final Project}}
