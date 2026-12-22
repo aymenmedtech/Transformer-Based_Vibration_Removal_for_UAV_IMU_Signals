@@ -15,7 +15,7 @@
     \rule{\linewidth}{0.7pt}\\[1.5cm]
     {\large Prepared by}\\[0.5cm]
     {\large
-        Aymen Saa\\
+        Aymen Saad\\
         Hana Gdoura\\
         Selima Grissa\\
         Youssef Ben Moussa
@@ -56,9 +56,8 @@ Normal/Fault label for every sample. The inputs are accelerometer axes in
 Transformer denoiser, comparison models, and an offline demonstration app.
 
 The report describes the data sources and split protocol, the model and training
-setup, the evaluation measures, and the results that can be supported by the saved
-artifacts. It distinguishes the corrected data protocol from older model results;
-the older results are not presented as version 2 performance.
+setup, the evaluation measures, and the results of all models retrained on the
+corrected data protocol (version 2).
 
 \section{Background and Related Work}
 
@@ -218,7 +217,7 @@ reference event boundaries within 100 ms; the boundary F1 is calculated from tha
 precision and recall. Continuous attitude drift is the angular difference between
 the integrated predicted orientation and reference orientation, reported in
 degrees at 1, 10, and 80 seconds. The continuous test uses 5 dB SNR. These metrics
-are implemented in the evaluator, but no version 2 model values are available yet.
+are implemented in the evaluator and reported in Section~5.
 
 \section{Methodology}
 
@@ -344,6 +343,7 @@ Transformer values are means and standard deviations over three seeds.
     \centering
     \caption{SNR gain (dB) on protocol version 2. Higher is better.}
     \label{tab:v2-snr}
+    \small
     \begin{tabular}{llrrrr}
         \hline
         Test set & Case & Notch + low-pass & CNN AE & BiGRU & Transformer\\
