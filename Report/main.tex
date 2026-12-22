@@ -31,9 +31,13 @@ faults. The pipeline combines clean flight motion with vibration from generated 
 public sources, then trains a Transformer-based denoiser with a sample-level fault
 head. During validation, the original generator settings allowed train and test
 frequency ranges to overlap. The data protocol was corrected to prevent that overlap
-and rebuilt as version 2. The existing trained checkpoints and benchmark tables use
-the earlier protocol, so they are reported only as historical results. Full model
-retraining and benchmark evaluation on version 2 remain to be done.
+and rebuilt as version 2, and all models were retrained and evaluated on it. On the main
+test set the Transformer gains 15.3 dB in signal-to-noise ratio, against 16.1 dB for a
+bidirectional GRU and 6.4 dB for a notch and low-pass filter. The Transformer leads on
+the unseen generator frequencies (23.9 dB) and on an unseen fan source (10.8 dB), and it
+finds faults better (Fault F1 of 0.79 against 0.53). A drone attitude test shows that a
+small constant offset left by the networks makes the integrated tilt drift, which limits
+their direct use in flight.
 \end{abstract}
 
 \tableofcontents
@@ -318,81 +322,108 @@ because the fault head showed signs of overfitting in earlier runs.
 
 The project includes a CNN autoencoder and a bidirectional GRU as learned
 comparisons, a notch-plus-low-pass filter baseline, and two Transformer ablations:
-one without the frequency loss and one without the fault head. The saved comparison
-table contains notch and CNN results from the earlier data protocol. These models
-and ablations have not all been re-evaluated on version 2.
+one without the frequency loss and one without the fault head. All comparison
+models and both ablations were retrained on version 2 with the same objective and
+120 epochs. The Transformer was trained with three seeds; the other models with one.
 
 \subsection{Implementation and demonstration}
 
 The data builder and evaluator are Python scripts, and model training uses
 PyTorch. The project includes an offline Streamlit demo that can show synthetic
 signals or run a compatible uploaded checkpoint on CPU. The demo is an interface
-for inference; it is not evidence of version 2 benchmark performance or of a
-physical UAV flight test.
+for inference; it is not a physical UAV flight test.
 
 \section{Results and Discussion}
 
-\subsection{Version 2 status}
+\subsection{Denoising on version 2}
 
-The data protocol correction and rebuild completed. The saved manifest records
-version 2, and the train and test generator-frequency bands are disjoint. The
-evaluator now checks protocol metadata and reports physical-unit errors, fault
-metrics, and continuous attitude drift. However, the existing model checkpoints
-were trained under version 1 and do not contain matching version 2 metadata. The
-evaluator therefore does not accept them for version 2 benchmarking. No full model
-retraining was completed after the protocol correction, so this report does not
-claim version 2 model performance.
-
-\subsection{Historical version 1 results}
-
-The following values are retained to document the earlier runs. They were measured
-before the frequency ranges were corrected and are not version 2 results. The
-Transformer values are means and standard deviations across three seeds; the
-notch and CNN values are the saved baseline results.
+Table~\ref{tab:v2-snr} gives the SNR gain of every model on the three test sets. The
+Transformer values are means and standard deviations over three seeds.
 
 \begin{table}[htbp]
     \centering
-    \caption{Historical SNR gain (dB) on \texttt{test\_main}, protocol version 1.}
-    \label{tab:historical-results}
-    \begin{tabular}{lrrr}
+    \caption{SNR gain (dB) on protocol version 2. Higher is better.}
+    \label{tab:v2-snr}
+    \begin{tabular}{llrrrr}
         \hline
-        Case & Notch + low-pass & CNN autoencoder & Transformer\\
+        Test set & Case & Notch + low-pass & CNN AE & BiGRU & Transformer\\
         \hline
-        Time-varying & 12.57 & 15.28 & \(22.30 \pm 0.10\)\\
-        Overlap & 2.93 & 7.82 & \(12.20 \pm 0.06\)\\
-        Broadband & 9.29 & 14.87 & \(17.46 \pm 0.39\)\\
-        Real source & 8.78 & 14.01 & \(15.99 \pm 0.32\)\\
+        Main & Time-varying & 12.9 & 16.9 & 19.7 & \(\mathbf{22.6 \pm 0.1}\)\\
+        Main & Overlap & 2.9 & 8.3 & \textbf{13.0} & \(12.3 \pm 0.1\)\\
+        Main & Broadband & 9.3 & 16.1 & \textbf{19.7} & \(17.5 \pm 0.1\)\\
+        Main & Real source & 8.8 & 15.2 & \textbf{17.6} & \(15.9 \pm 0.2\)\\
+        Main & All & 6.4 & 12.0 & \textbf{16.1} & \(15.3 \pm 0.0\)\\
+        Unseen frequency & 65/95/130 Hz & 14.1 & 17.8 & 20.5 & \(\mathbf{23.9 \pm 0.1}\)\\
+        Unseen source & Fan & 1.2 & 7.0 & 9.5 & \(\mathbf{10.8 \pm 0.1}\)\\
+        Unseen source & Held-out bearing & 9.3 & 16.6 & \textbf{20.0} & \(16.9 \pm 0.3\)\\
         \hline
     \end{tabular}
 \end{table}
 
-In the earlier runs, the Transformer had higher SNR gain than the listed baselines
-on these four cases. The largest listed difference from the CNN was in the
-time-varying case. This comparison is descriptive only: it was produced on the
-earlier dataset and must be repeated after training on version 2.
+All three networks beat the filter in every case. On the main test the BiGRU removes
+slightly more vibration than the Transformer, including the overlap case. The
+Transformer leads when the motor speed drifts, on the generator frequencies that are
+now fully outside the training bands, and on the fan, which was never seen in training.
+These Transformer values are close to the version 1 run (15.2 dB on the main test and
+23.7 dB on the unseen frequencies), so the earlier frequency overlap did not inflate
+them.
 
-On the earlier held-out fan source, the recorded Transformer SNR gain was
-\(10.90 \pm 0.13\) dB and Fault F1 was \(0.16 \pm 0.02\). The low Fault F1 shows
-that the fault head did not transfer well to this source in those runs. The earlier
-\texttt{test\_unseen\_freq} score is excluded as evidence of frequency
-generalization because its train and test ranges overlapped.
+\subsection{Fault detection}
+
+On the main test the Transformer reaches a Fault-class F1 of \(0.79 \pm 0.02\), against
+0.53 for the BiGRU. Its median boundary error is 28 ms, and 77\% of the true boundaries
+are found within 100 ms (BiGRU: 111 ms and 34\%). On the unseen frequencies the F1 is
+\(0.71 \pm 0.07\). On the fan it falls to \(0.16 \pm 0.01\), which suggests that the
+fault head learned the training machines rather than faults in general.
+
+\subsection{Ablations}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Transformer ablations, SNR gain (dB), one seed each.}
+    \label{tab:ablations}
+    \begin{tabular}{lrrr}
+        \hline
+        Model & Main & Unseen frequency & Unseen source\\
+        \hline
+        Full Transformer (3 seeds) & 15.3 & 23.9 & 13.0\\
+        Without frequency loss & 13.6 & 19.7 & 11.5\\
+        Without fault head & 16.3 & 25.4 & 14.1\\
+        \hline
+    \end{tabular}
+\end{table}
+
+Removing the frequency loss lowers the gain on every test set, so that term helps
+denoising. Removing the fault head raises the gain by about 1 dB: the shared encoder
+spends part of its capacity on the fault labels. The fault head therefore has a cost
+in denoising quality.
+
+\subsection{Drone attitude test}
+
+The cleaned gyroscope was integrated from the true starting attitude, as a flight
+controller would. On the mixed condition the median tilt error after 10 s is
+\(7.0^\circ\) for the shaken input, \(3.5^\circ\) for the filter, \(33.1^\circ\) for
+the CNN, \(37.6^\circ\) for the BiGRU and \(21.2^\circ\) for the Transformer. Each
+network leaves a small constant offset in every window; vibration averages out over
+time, but the offset adds up. Removing the mean offset as a diagnostic brings the
+networks to about \(8^\circ\) at 10 s, and the Transformer to \(18.2^\circ\) at 80 s,
+below the filter (\(24.5^\circ\)).
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\linewidth]{curves_transformer.png}
-    \caption{Historical Transformer training curves from protocol version 1. They
-    are included as training diagnostics, not as evidence of version 2 performance.}
-    \label{fig:historical-curves}
+    \caption{Transformer training curves on protocol version 2, mean of three seeds.}
+    \label{fig:v2-curves}
 \end{figure}
 
 \subsection{Limitations}
 
-The corrected version 2 data has not yet been used for full model training and
-evaluation. Historical results cannot answer whether the model generalizes to the
-disjoint frequency bands. The available data is also limited in size, and the
-earlier fault head performed poorly on the held-out fan source. In addition, the
-project uses public vibration recordings and simulated mixtures; it does not
-establish performance on a real UAV with a mounted sensor under flight conditions.
+The CNN, BiGRU and ablations have one run each. The fault head memorizes the training
+machines and fails on the fan. The offset left by the networks makes them unsuitable
+for attitude estimation without a correction. The drone test uses the gyroscope only,
+on about two minutes of flight. The project uses public vibration recordings and
+simulated mixtures; it does not establish performance on a real UAV with a mounted
+sensor under flight conditions.
 
 \section{Conclusion and Next Steps}
 
@@ -402,12 +433,13 @@ checkpoints. A frequency overlap in the original generated-data protocol was
 identified and fixed. Version 2 now separates the generator-frequency bands and
 records the protocol in its manifest.
 
-The main limitation is that the corrected protocol has not yet been used to train
-and evaluate the full models. The next steps are to retrain the Transformer,
-baselines, and ablations on version 2; compare their results on all three test
-sets; report fault-boundary and continuous attitude-drift measures; and validate
-the system with a real UAV flight recording. Until then, the version 1 model
-scores should be treated as historical.
+All models were retrained and evaluated on the corrected protocol. The networks beat
+the classical filter on every test set; the Transformer generalizes best to new
+frequencies and sources and detects faults best, while the BiGRU removes slightly more
+vibration on the main test. The next steps are to add a loss on the mean of each
+window to remove the offset, to train several runs of every model, to mix fresh
+vibration from more machines into training, and to test the denoiser inside a
+sensor-fusion filter on real flights.
 
 \section*{Team Contributions}
 \addcontentsline{toc}{section}{Team Contributions}
@@ -421,7 +453,7 @@ documents. No contribution percentages were specified, so none are assigned here
         \hline
         Student & Contributions recorded in the team documents\\
         \hline
-        Aymen Saa & Wrote the signal-mixing function; responsible for the
+        Aymen Saad & Wrote the signal-mixing function; responsible for the
         repository, demo, and report in the final phase.\\[0.35cm]
         Hana Gdoura & Prepared the clean drone signal; responsible for evaluation
         and the drone test in the final phase.\\[0.35cm]

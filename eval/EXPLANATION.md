@@ -1,5 +1,19 @@
 # Hana's part, explained: evaluation and drone test
 
+> **Update, 22 Dec 2026: all models retrained on the corrected data (±5% frequency jitter).** The numbers in the text
+> below come from the first run on the old ±20% data. The tables in `tables/` and the figures in `figures/` are now the
+> retrained ones. What changed: main-test SNR gain Transformer 15.3 ± 0.0 dB (was 15.2), BiGRU 16.1 (same), CNN 12.0
+> (was 12.3); unseen frequencies Transformer 23.9 (was 23.7), BiGRU 20.5 (was 21.4), CNN 17.8 (was 20.7); Fault F1 on
+> the main test Transformer 0.79 (was 0.73), BiGRU 0.53 (was 0.42); boundary timing Transformer 28 ms and 77% within
+> 100 ms, BiGRU 111 ms and 34%. The conclusions hold: the BiGRU still removes slightly more vibration on the main test,
+> the Transformer still leads on new frequencies, on the fan and on faults. The two ablations were also trained
+> (`results/ablation_summary.csv`): without the frequency loss the main-test gain drops to 13.6 dB; without the Fault
+> head it rises to 16.3 dB. Drone test, 10 s tilt error on the mixed condition: shaken 7.0°, filter 3.5°, CNN 33.1°,
+> BiGRU 37.6°, Transformer 21.2°; with the offset corrected CNN 8.6°, BiGRU 7.9°, Transformer 8.2°, so after
+> retraining the corrected networks no longer beat the filter at 10 s (at 80 s the corrected Transformer, 18.2°, does
+> beat the filter, 24.5°).
+
+
 This note walks through each piece of work: what it does, why we need it, how it works, and what the results show.
 The numbers come from the files in `tables/` and `results/`, and `run_all.sh` regenerates all of them.
 The last two sections are written so you can adapt them for the **Results** and **Limitations** sections of the report.

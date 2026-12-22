@@ -1,11 +1,11 @@
 model,seed,run,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,rmse_acc_in_mps2,rmse_gyro_in_radps,snr_gain_db,snr_gain_median_window_db,frac_windows_worse_than_input,pred_fingerprint
-notch_lowpass,0,notch_lowpass_seed0,test_main,time_varying,153,2.5525,3.0655,9.291,14.183,12.569,14.769,0.045752,10.027
+notch_lowpass,0,notch_lowpass_seed0,test_main,time_varying,153,2.4941,2.9057,9.291,14.183,12.924,16.056,0.039216,10.058
 notch_lowpass,0,notch_lowpass_seed0,test_main,overlap,153,7.7612,12.192,10.572,17.281,2.933,2.3786,0.20915,11.659
 notch_lowpass,0,notch_lowpass_seed0,test_main,broadband,153,3.7071,5.2166,10.274,15.576,9.2946,9.329,0.039216,10.536
 notch_lowpass,0,notch_lowpass_seed0,test_main,real_source,153,3.6415,4.546,9.1392,13.139,8.7798,9.1774,0.052288,10.338
-notch_lowpass,0,notch_lowpass_seed0,test_main,ALL,612,4.8413,7.1752,9.8383,15.125,6.3802,7.727,0.086601,10.64
-notch_lowpass,0,notch_lowpass_seed0,test_unseen_freq,time_varying,612,2.4939,3.0941,10.754,15.79,13.638,15.4,0.042484,10.218
-notch_lowpass,0,notch_lowpass_seed0,test_unseen_freq,ALL,612,2.4939,3.0941,10.754,15.79,13.638,15.4,0.042484,10.218
+notch_lowpass,0,notch_lowpass_seed0,test_main,ALL,612,4.8337,7.1586,9.8383,15.125,6.3983,7.7762,0.084967,10.648
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_freq,time_varying,612,2.4114,2.8814,10.754,15.79,14.125,16.476,0.042484,10.251
+notch_lowpass,0,notch_lowpass_seed0,test_unseen_freq,ALL,612,2.4114,2.8814,10.754,15.79,14.125,16.476,0.042484,10.251
 notch_lowpass,0,notch_lowpass_seed0,test_unseen_source,real_source (fan),306,9.3757,13.84,10.708,15.97,1.2151,0.85892,0.2451,12.446
 notch_lowpass,0,notch_lowpass_seed0,test_unseen_source,real_source (mendeley),306,3.9569,5.5021,11.1,16.261,9.2632,9.5547,0.039216,10.392
 notch_lowpass,0,notch_lowpass_seed0,test_unseen_source,ALL,612,7.1959,10.532,10.906,16.116,3.6687,2.5252,0.14216,11.419

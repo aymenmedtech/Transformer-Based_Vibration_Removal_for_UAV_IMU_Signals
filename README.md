@@ -8,6 +8,7 @@ models, training artifacts, and an offline Streamlit demo.
 
 ```text
 app.py                         Offline Streamlit demo; CPU checkpoint inference
+DEMO.md                        Step-by-step guide for presenting the project
 configs/                       Shared contract and Transformer/ablation configs
 data/processed/                Prepared inputs and generated shards (local data)
 docs/architecture_and_training.md
@@ -70,10 +71,23 @@ generated shards are intentionally not committed.
 
 The current data protocol keeps generator fundamentals disjoint: nominal train
 frequencies are 50/80/110 Hz and test frequencies are 65/95/130 Hz, each with ±5%
-jitter. The previous ±20% ranges overlapped, so the checked-in model checkpoints and
-quick-evaluation tables are legacy artifacts, not valid evidence for unseen-frequency
-generalization. Rebuild the dataset and retrain models before reporting benchmark
-results. The old checkpoints remain useful for demonstrating inference in the app.
+jitter. The previous ±20% ranges overlapped. All checked-in checkpoints
+(`transformer_seed0-2`, `cnn_ae_seed42`, `bigru_seed42`, and the two ablations
+`transformer_nofreq_seed0` and `transformer_nofault_seed0`) were retrained on this
+corrected protocol (version 2), and every table in `results/` and `eval/` was
+regenerated from them. `cnn_ae_deliverable2_best.pt` is the Deliverable 2 model, kept
+for reference only.
+
+Main results on version 2 (SNR gain in dB, higher is better; Transformer is the mean of 3 seeds):
+
+| Test set | Notch + low-pass | CNN AE | BiGRU | Transformer | Transformer, no freq. loss | Transformer, no fault head |
+|---|---|---|---|---|---|---|
+| test_main (all cases) | 6.4 | 12.0 | 16.1 | 15.3 ± 0.0 | 13.6 | 16.3 |
+| test_unseen_freq (65/95/130 Hz) | 14.1 | 17.8 | 20.5 | 23.9 ± 0.1 | 19.7 | 25.4 |
+| test_unseen_source (fan + held-out bearing) | 3.7 | 9.6 | 12.2 | 13.0 ± 0.1 | 11.5 | 14.1 |
+
+Fault-class F1 on test_main: Transformer 0.79 ± 0.02, BiGRU 0.53. Full tables:
+`eval/tables/`, `results/quick_summary.csv` (Transformer), `results/ablation_summary.csv`.
 
 The available model registry supports `transformer`, `cnn_ae`, and `bigru`; matching
 shared-training configs are in `configs/`, while the Transformer ablation configs remove

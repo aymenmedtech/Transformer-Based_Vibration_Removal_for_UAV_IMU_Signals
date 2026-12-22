@@ -1,0 +1,4 @@
+checkpoint,test_set,source_id,nominal_frequency_hz,snr_db,start_sample,corrupted_drift_deg_1s,corrupted_drift_deg_10s,corrupted_drift_deg_80s,target_drift_deg_1s,target_drift_deg_10s,target_drift_deg_80s,denoised_drift_deg_1s,denoised_drift_deg_10s,denoised_drift_deg_80s
+cnn_ae_seed42,continuous_unseen_frequency,gen:f65,65,5.0,58624,2.1351,13.3217,114.6761,0.1523,0.2648,0.7192,81.1371,139.6357,102.2615
+cnn_ae_seed42,continuous_unseen_frequency,gen:f95,95,5.0,58624,0.8612,9.5756,75.3125,0.1523,0.2648,0.7192,82.4351,161.2579,171.1909
+cnn_ae_seed42,continuous_unseen_frequency,gen:f130,130,5.0,58624,1.2685,10.9724,83.3807,0.1523,0.2648,0.7192,65.2351,117.3582,69.6462

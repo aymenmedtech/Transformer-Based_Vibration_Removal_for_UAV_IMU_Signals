@@ -1,11 +1,11 @@
-checkpoint,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,snr_gain_db,f1_normal,f1_fault
-transformer_seed0,test_main,time_varying,153,0.768,1.0375,22.369,0.9444,0.7647
-transformer_seed0,test_main,overlap,153,2.806,4.1555,12.1282,0.9199,0.5478
-transformer_seed0,test_main,broadband,153,1.4869,2.115,17.1675,0.9158,0.6615
-transformer_seed0,test_main,real_source,153,1.7721,1.9274,15.7252,0.4918,0.7846
-transformer_seed0,test_main,ALL,612,1.8584,2.5755,15.0888,0.8797,0.7331
-transformer_seed0,test_unseen_freq,time_varying,612,0.7857,0.9568,23.7674,0.9334,0.7182
-transformer_seed0,test_unseen_freq,ALL,612,0.7857,0.9568,23.7674,0.9334,0.7182
-transformer_seed0,test_unseen_source,real_source (fan),306,3.1382,4.5626,10.8117,0.4637,0.1487
-transformer_seed0,test_unseen_source,real_source (mendeley),306,1.5667,2.3763,16.7988,0.5098,0.8334
-transformer_seed0,test_unseen_source,ALL,612,2.4802,3.6376,12.9081,0.4772,0.5998
+checkpoint,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,snr_gain_db,f1_normal,f1_fault,boundary_mae_samples,boundary_mae_seconds,boundary_precision_100ms,boundary_recall_100ms,boundary_f1_100ms
+transformer_seed0,test_main,time_varying,153,0.7574,1.0086,22.5698,0.9796,0.9093,19.9504,0.0208,0.705,0.9658,0.815
+transformer_seed0,test_main,overlap,153,2.7773,4.0737,12.2746,0.9288,0.6085,25.9417,0.027,0.1836,0.6959,0.2906
+transformer_seed0,test_main,broadband,153,1.4557,2.0383,17.4424,0.9371,0.7366,24.2128,0.0252,0.2041,0.8812,0.3314
+transformer_seed0,test_main,real_source,153,1.7425,1.9316,15.7811,0.5596,0.8475,,,0.0,0.0,0.0
+transformer_seed0,test_main,ALL,612,1.8332,2.5248,15.2428,0.9117,0.8108,23.1143,0.0241,0.2091,0.848,0.3355
+transformer_seed0,test_unseen_freq,time_varying,612,0.7958,0.9559,23.7276,0.9487,0.7843,19.9369,0.0208,0.3597,0.9328,0.5192
+transformer_seed0,test_unseen_freq,ALL,612,0.7958,0.9559,23.7276,0.9487,0.7843,19.9369,0.0208,0.3597,0.9328,0.5192
+transformer_seed0,test_unseen_source,real_source (fan),306,3.1549,4.5724,10.7843,0.4663,0.1717,,,0.0,0.0,0.0
+transformer_seed0,test_unseen_source,real_source (mendeley),306,1.5431,2.3171,16.991,0.4496,0.8473,,,0.0,0.0,0.0
+transformer_seed0,test_unseen_source,ALL,612,2.4834,3.6246,12.9257,0.4619,0.6219,,,0.0,0.0,0.0

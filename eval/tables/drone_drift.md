@@ -2,57 +2,57 @@
 
 | condition           | model                               |   tilt err 1 s (deg) |   tilt err 10 s (deg) |   tilt err 80 s (deg) |   attitude err 80 s (deg) |   gyro RMSE (rad/s) |
 |:--------------------|:------------------------------------|---------------------:|----------------------:|----------------------:|--------------------------:|--------------------:|
-| time_varying        | No filter (corrupted)               |                0.964 |                10.195 |                27.064 |                    32.247 |               4.651 |
-| time_varying        | Notch + low-pass                    |                0.45  |                 3.206 |                15.629 |                    22.285 |               0.361 |
-| time_varying        | CNN AE                              |                7.372 |                62.016 |                80.962 |                   117.168 |               0.488 |
-| time_varying        | BiGRU                               |                9.488 |                53.679 |               101.291 |                   136.352 |               0.41  |
-| time_varying        | Transformer (3 seeds)               |                4.904 |                18.392 |                79.305 |                   133.277 |               0.412 |
-| time_varying        | CNN AE + mean fix (diagnostic)      |                1.409 |                 5.347 |                28.206 |                    59.463 |               0.393 |
-| time_varying        | BiGRU + mean fix (diagnostic)       |                2.481 |                 5.75  |                22.919 |                    57.69  |               0.299 |
-| time_varying        | Transformer + mean fix (diagnostic) |                2.207 |                 4.372 |                14.42  |                    19.67  |               0.39  |
+| time_varying        | No filter (corrupted)               |                0.718 |                 6.799 |                27.336 |                    29.456 |               4.651 |
+| time_varying        | Notch + low-pass                    |                0.77  |                 4.833 |                 8.93  |                    10.772 |               0.321 |
+| time_varying        | CNN AE                              |                6.327 |                46.944 |                94.406 |                   138.489 |               0.533 |
+| time_varying        | BiGRU                               |                9.352 |                62.056 |                96.466 |                   118.439 |               0.514 |
+| time_varying        | Transformer (3 seeds)               |                6.12  |                18.208 |                84.788 |                   112.271 |               0.41  |
+| time_varying        | CNN AE + mean fix (diagnostic)      |                1.556 |                 4.144 |                26.929 |                    36.75  |               0.399 |
+| time_varying        | BiGRU + mean fix (diagnostic)       |                2.321 |                 4.623 |                16.303 |                    34.204 |               0.381 |
+| time_varying        | Transformer + mean fix (diagnostic) |                2.209 |                 4.283 |                20.437 |                    22.776 |               0.383 |
 | time_varying        | Clean (target)                      |                0.046 |                 0.15  |                 0.276 |                     0.287 |               0     |
 | overlap             | No filter (corrupted)               |                1.665 |                10.39  |                29.498 |                    32.38  |               4.877 |
 | overlap             | Notch + low-pass                    |                1.12  |                10.982 |                28.601 |                    34.449 |               3.037 |
-| overlap             | CNN AE                              |                8.512 |                62.687 |                90.188 |                   147.495 |               2.012 |
-| overlap             | BiGRU                               |                7.527 |                49.974 |                83.511 |                   151.652 |               1.01  |
-| overlap             | Transformer (3 seeds)               |               10.374 |                40.442 |               105.725 |                   125.128 |               1.172 |
-| overlap             | CNN AE + mean fix (diagnostic)      |                2.541 |                12.358 |                21.098 |                    41.245 |               1.978 |
-| overlap             | BiGRU + mean fix (diagnostic)       |                4.267 |                 9.362 |                31.737 |                    48.999 |               0.914 |
-| overlap             | Transformer + mean fix (diagnostic) |                7.826 |                16.048 |                49.585 |                    62.281 |               1.163 |
+| overlap             | CNN AE                              |                7.904 |                73.533 |               130.678 |                   154.49  |               2.068 |
+| overlap             | BiGRU                               |                7.937 |                44.484 |                94.397 |                   124.049 |               0.982 |
+| overlap             | Transformer (3 seeds)               |                9.4   |                31.565 |                96.536 |                   133.718 |               1.177 |
+| overlap             | CNN AE + mean fix (diagnostic)      |                2.604 |                11.989 |                54.102 |                    71.116 |               2.02  |
+| overlap             | BiGRU + mean fix (diagnostic)       |                2.774 |                 8.329 |                52.115 |                    81.99  |               0.928 |
+| overlap             | Transformer + mean fix (diagnostic) |                8.256 |                15.758 |                53.311 |                    64.022 |               1.168 |
 | overlap             | Clean (target)                      |                0.046 |                 0.15  |                 0.276 |                     0.287 |               0     |
 | broadband           | No filter (corrupted)               |                1.595 |                 8.42  |                16.121 |                    22.594 |               4.898 |
 | broadband           | Notch + low-pass                    |                1.864 |                 4.225 |                21.209 |                    26.905 |               1.286 |
-| broadband           | CNN AE                              |                5.621 |                61.209 |                59.477 |                   114.675 |               0.613 |
-| broadband           | BiGRU                               |                7.095 |                51.16  |               128.133 |                   158.571 |               0.394 |
-| broadband           | Transformer (3 seeds)               |                5.639 |                19.035 |                96.058 |                   136.633 |               0.611 |
-| broadband           | CNN AE + mean fix (diagnostic)      |                1.425 |                 3.276 |                31.749 |                    54.141 |               0.571 |
-| broadband           | BiGRU + mean fix (diagnostic)       |                3.037 |                 5.607 |                28.538 |                    67.49  |               0.318 |
-| broadband           | Transformer + mean fix (diagnostic) |                3.344 |                 8.798 |                30.267 |                    37.431 |               0.605 |
+| broadband           | CNN AE                              |                3.738 |                26.624 |                91.933 |                   131.14  |               0.652 |
+| broadband           | BiGRU                               |                8.078 |                55.517 |               104.526 |                   128.504 |               0.451 |
+| broadband           | Transformer (3 seeds)               |                6.025 |                19.384 |               119.102 |                   160.105 |               0.611 |
+| broadband           | CNN AE + mean fix (diagnostic)      |                1.225 |                 3.698 |                21.909 |                    27.104 |               0.614 |
+| broadband           | BiGRU + mean fix (diagnostic)       |                1.517 |                 7.502 |                19.991 |                    42.299 |               0.372 |
+| broadband           | Transformer + mean fix (diagnostic) |                3.256 |                 7.789 |                25.397 |                    34.198 |               0.601 |
 | broadband           | Clean (target)                      |                0.046 |                 0.15  |                 0.276 |                     0.287 |               0     |
 | real_source         | No filter (corrupted)               |                1.728 |                 7.143 |                31.604 |                    32.025 |               4.788 |
 | real_source         | Notch + low-pass                    |                1.641 |                 6.567 |                33.729 |                    35.911 |               1.13  |
-| real_source         | CNN AE                              |                9.878 |                53.689 |                73.713 |                   120.584 |               0.668 |
-| real_source         | BiGRU                               |                9.53  |                61.524 |                80.945 |                   134.238 |               0.475 |
-| real_source         | Transformer (3 seeds)               |                4.583 |                21.112 |                94.521 |                   142.944 |               0.696 |
-| real_source         | CNN AE + mean fix (diagnostic)      |                1.777 |                 3.678 |                31.052 |                    41.229 |               0.604 |
-| real_source         | BiGRU + mean fix (diagnostic)       |                3.178 |                 7.408 |                33.508 |                    53.906 |               0.4   |
-| real_source         | Transformer + mean fix (diagnostic) |                3.075 |                 5.449 |                35.566 |                    37.929 |               0.687 |
+| real_source         | CNN AE                              |                7.479 |                25.388 |                63.764 |                   117.752 |               0.725 |
+| real_source         | BiGRU                               |                9.978 |                62.406 |               103.084 |                   149.141 |               0.589 |
+| real_source         | Transformer (3 seeds)               |                4.275 |                21.91  |               105.055 |                   146.469 |               0.697 |
+| real_source         | CNN AE + mean fix (diagnostic)      |                1.379 |                 5.743 |                18.312 |                    32.768 |               0.656 |
+| real_source         | BiGRU + mean fix (diagnostic)       |                2.023 |                 8.113 |                18.047 |                    29.209 |               0.479 |
+| real_source         | Transformer + mean fix (diagnostic) |                3.785 |                 6.837 |                42.733 |                    47.433 |               0.686 |
 | real_source         | Clean (target)                      |                0.046 |                 0.15  |                 0.276 |                     0.287 |               0     |
-| mixed               | No filter (corrupted)               |                2.366 |                 7.671 |                34.128 |                    36.494 |               4.787 |
-| mixed               | Notch + low-pass                    |                2.127 |                 5.408 |                21.352 |                    41.636 |               1.518 |
-| mixed               | CNN AE                              |                4.807 |                59.469 |                73.063 |                   101.939 |               1.029 |
-| mixed               | BiGRU                               |                7.055 |                60.2   |                89.306 |                   118.988 |               0.569 |
-| mixed               | Transformer (3 seeds)               |                7.864 |                21.392 |               102.457 |                   141.32  |               0.714 |
-| mixed               | CNN AE + mean fix (diagnostic)      |                1.666 |                 4.817 |                32.932 |                    45.862 |               0.985 |
-| mixed               | BiGRU + mean fix (diagnostic)       |                1.673 |                 5.624 |                21.133 |                    47.857 |               0.493 |
-| mixed               | Transformer + mean fix (diagnostic) |                4.084 |                 7.429 |                27.692 |                    36.484 |               0.706 |
+| mixed               | No filter (corrupted)               |                2.443 |                 7.001 |                30.928 |                    36.905 |               4.787 |
+| mixed               | Notch + low-pass                    |                2.179 |                 3.531 |                24.538 |                    36.807 |               1.517 |
+| mixed               | CNN AE                              |                5.59  |                33.119 |                65.44  |                   143.648 |               1.057 |
+| mixed               | BiGRU                               |                7.124 |                37.641 |                63.199 |                    98.861 |               0.618 |
+| mixed               | Transformer (3 seeds)               |                5.958 |                21.204 |               122.893 |                   154.812 |               0.709 |
+| mixed               | CNN AE + mean fix (diagnostic)      |                2.474 |                 8.646 |                23.474 |                    36.002 |               1.014 |
+| mixed               | BiGRU + mean fix (diagnostic)       |                2.315 |                 7.887 |                42.185 |                    58.502 |               0.55  |
+| mixed               | Transformer + mean fix (diagnostic) |                3.474 |                 8.24  |                18.194 |                    25.898 |               0.7   |
 | mixed               | Clean (target)                      |                0.046 |                 0.15  |                 0.276 |                     0.287 |               0     |
 | fan (unseen source) | No filter (corrupted)               |                9.178 |                21.867 |                55.309 |                   120.505 |               4.558 |
 | fan (unseen source) | Notch + low-pass                    |                8.939 |                21.836 |                57.162 |                   102.356 |               3.747 |
-| fan (unseen source) | CNN AE                              |               11.188 |                33.874 |                99.724 |                   136.55  |               2.312 |
-| fan (unseen source) | BiGRU                               |               14.053 |                56.291 |                72.073 |                   119.561 |               1.585 |
-| fan (unseen source) | Transformer (3 seeds)               |               13.112 |                32.627 |               120.479 |                   151.806 |               1.256 |
-| fan (unseen source) | CNN AE + mean fix (diagnostic)      |                7.239 |                23.197 |                37.738 |                    69.471 |               2.285 |
-| fan (unseen source) | BiGRU + mean fix (diagnostic)       |                9.326 |                12.347 |                55.513 |                    90.395 |               1.545 |
-| fan (unseen source) | Transformer + mean fix (diagnostic) |               12.99  |                13.75  |                51.62  |                   101.104 |               1.246 |
+| fan (unseen source) | CNN AE                              |               11.733 |                57.026 |                58.436 |                   122.41  |               2.362 |
+| fan (unseen source) | BiGRU                               |               10.636 |                63.402 |                96.189 |                   123.489 |               1.595 |
+| fan (unseen source) | Transformer (3 seeds)               |               12.701 |                38.218 |                83.658 |                   129.623 |               1.251 |
+| fan (unseen source) | CNN AE + mean fix (diagnostic)      |                6.976 |                17.764 |                57.562 |                   101.067 |               2.32  |
+| fan (unseen source) | BiGRU + mean fix (diagnostic)       |                9.443 |                20.175 |                49.195 |                    83.94  |               1.565 |
+| fan (unseen source) | Transformer + mean fix (diagnostic) |               11.803 |                17.663 |                44.923 |                    86.349 |               1.24  |
 | fan (unseen source) | Clean (target)                      |                0.046 |                 0.15  |                 0.276 |                     0.287 |               0     |

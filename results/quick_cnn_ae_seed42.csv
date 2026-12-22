@@ -1,0 +1,11 @@
+checkpoint,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,snr_gain_db
+cnn_ae_seed42,test_main,time_varying,153,1.4321,1.9525,16.9049
+cnn_ae_seed42,test_main,overlap,153,4.5766,6.29,8.314
+cnn_ae_seed42,test_main,broadband,153,1.7481,2.3321,16.1262
+cnn_ae_seed42,test_main,real_source,153,1.8619,2.0769,15.1754
+cnn_ae_seed42,test_main,ALL,612,2.7165,3.6445,11.9746
+cnn_ae_seed42,test_unseen_freq,time_varying,612,1.4653,1.9634,17.8398
+cnn_ae_seed42,test_unseen_freq,ALL,612,1.4653,1.9634,17.8398
+cnn_ae_seed42,test_unseen_source,real_source (fan),306,5.0965,6.9383,6.9793
+cnn_ae_seed42,test_unseen_source,real_source (mendeley),306,1.745,2.3305,16.602
+cnn_ae_seed42,test_unseen_source,ALL,612,3.8092,5.1755,9.6235

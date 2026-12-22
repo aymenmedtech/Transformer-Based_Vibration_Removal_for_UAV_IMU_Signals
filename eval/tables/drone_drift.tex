@@ -2,59 +2,59 @@
 \toprule
 condition & model & tilt err 1 s (deg) & tilt err 10 s (deg) & tilt err 80 s (deg) & attitude err 80 s (deg) & gyro RMSE (rad/s) \\
 \midrule
-time\_varying & No filter (corrupted) & 0.964000 & 10.195000 & 27.064000 & 32.247000 & 4.651000 \\
-time\_varying & Notch + low-pass & 0.450000 & 3.206000 & 15.629000 & 22.285000 & 0.361000 \\
-time\_varying & CNN AE & 7.372000 & 62.016000 & 80.962000 & 117.168000 & 0.488000 \\
-time\_varying & BiGRU & 9.488000 & 53.679000 & 101.291000 & 136.352000 & 0.410000 \\
-time\_varying & Transformer (3 seeds) & 4.904000 & 18.392000 & 79.305000 & 133.277000 & 0.412000 \\
-time\_varying & CNN AE + mean fix (diagnostic) & 1.409000 & 5.347000 & 28.206000 & 59.463000 & 0.393000 \\
-time\_varying & BiGRU + mean fix (diagnostic) & 2.481000 & 5.750000 & 22.919000 & 57.690000 & 0.299000 \\
-time\_varying & Transformer + mean fix (diagnostic) & 2.207000 & 4.372000 & 14.420000 & 19.670000 & 0.390000 \\
+time\_varying & No filter (corrupted) & 0.718000 & 6.799000 & 27.336000 & 29.456000 & 4.651000 \\
+time\_varying & Notch + low-pass & 0.770000 & 4.833000 & 8.930000 & 10.772000 & 0.321000 \\
+time\_varying & CNN AE & 6.327000 & 46.944000 & 94.406000 & 138.489000 & 0.533000 \\
+time\_varying & BiGRU & 9.352000 & 62.056000 & 96.466000 & 118.439000 & 0.514000 \\
+time\_varying & Transformer (3 seeds) & 6.120000 & 18.208000 & 84.788000 & 112.271000 & 0.410000 \\
+time\_varying & CNN AE + mean fix (diagnostic) & 1.556000 & 4.144000 & 26.929000 & 36.750000 & 0.399000 \\
+time\_varying & BiGRU + mean fix (diagnostic) & 2.321000 & 4.623000 & 16.303000 & 34.204000 & 0.381000 \\
+time\_varying & Transformer + mean fix (diagnostic) & 2.209000 & 4.283000 & 20.437000 & 22.776000 & 0.383000 \\
 time\_varying & Clean (target) & 0.046000 & 0.150000 & 0.276000 & 0.287000 & 0.000000 \\
 overlap & No filter (corrupted) & 1.665000 & 10.390000 & 29.498000 & 32.380000 & 4.877000 \\
 overlap & Notch + low-pass & 1.120000 & 10.982000 & 28.601000 & 34.449000 & 3.037000 \\
-overlap & CNN AE & 8.512000 & 62.687000 & 90.188000 & 147.495000 & 2.012000 \\
-overlap & BiGRU & 7.527000 & 49.974000 & 83.511000 & 151.652000 & 1.010000 \\
-overlap & Transformer (3 seeds) & 10.374000 & 40.442000 & 105.725000 & 125.128000 & 1.172000 \\
-overlap & CNN AE + mean fix (diagnostic) & 2.541000 & 12.358000 & 21.098000 & 41.245000 & 1.978000 \\
-overlap & BiGRU + mean fix (diagnostic) & 4.267000 & 9.362000 & 31.737000 & 48.999000 & 0.914000 \\
-overlap & Transformer + mean fix (diagnostic) & 7.826000 & 16.048000 & 49.585000 & 62.281000 & 1.163000 \\
+overlap & CNN AE & 7.904000 & 73.533000 & 130.678000 & 154.490000 & 2.068000 \\
+overlap & BiGRU & 7.937000 & 44.484000 & 94.397000 & 124.049000 & 0.982000 \\
+overlap & Transformer (3 seeds) & 9.400000 & 31.565000 & 96.536000 & 133.718000 & 1.177000 \\
+overlap & CNN AE + mean fix (diagnostic) & 2.604000 & 11.989000 & 54.102000 & 71.116000 & 2.020000 \\
+overlap & BiGRU + mean fix (diagnostic) & 2.774000 & 8.329000 & 52.115000 & 81.990000 & 0.928000 \\
+overlap & Transformer + mean fix (diagnostic) & 8.256000 & 15.758000 & 53.311000 & 64.022000 & 1.168000 \\
 overlap & Clean (target) & 0.046000 & 0.150000 & 0.276000 & 0.287000 & 0.000000 \\
 broadband & No filter (corrupted) & 1.595000 & 8.420000 & 16.121000 & 22.594000 & 4.898000 \\
 broadband & Notch + low-pass & 1.864000 & 4.225000 & 21.209000 & 26.905000 & 1.286000 \\
-broadband & CNN AE & 5.621000 & 61.209000 & 59.477000 & 114.675000 & 0.613000 \\
-broadband & BiGRU & 7.095000 & 51.160000 & 128.133000 & 158.571000 & 0.394000 \\
-broadband & Transformer (3 seeds) & 5.639000 & 19.035000 & 96.058000 & 136.633000 & 0.611000 \\
-broadband & CNN AE + mean fix (diagnostic) & 1.425000 & 3.276000 & 31.749000 & 54.141000 & 0.571000 \\
-broadband & BiGRU + mean fix (diagnostic) & 3.037000 & 5.607000 & 28.538000 & 67.490000 & 0.318000 \\
-broadband & Transformer + mean fix (diagnostic) & 3.344000 & 8.798000 & 30.267000 & 37.431000 & 0.605000 \\
+broadband & CNN AE & 3.738000 & 26.624000 & 91.933000 & 131.140000 & 0.652000 \\
+broadband & BiGRU & 8.078000 & 55.517000 & 104.526000 & 128.504000 & 0.451000 \\
+broadband & Transformer (3 seeds) & 6.025000 & 19.384000 & 119.102000 & 160.105000 & 0.611000 \\
+broadband & CNN AE + mean fix (diagnostic) & 1.225000 & 3.698000 & 21.909000 & 27.104000 & 0.614000 \\
+broadband & BiGRU + mean fix (diagnostic) & 1.517000 & 7.502000 & 19.991000 & 42.299000 & 0.372000 \\
+broadband & Transformer + mean fix (diagnostic) & 3.256000 & 7.789000 & 25.397000 & 34.198000 & 0.601000 \\
 broadband & Clean (target) & 0.046000 & 0.150000 & 0.276000 & 0.287000 & 0.000000 \\
 real\_source & No filter (corrupted) & 1.728000 & 7.143000 & 31.604000 & 32.025000 & 4.788000 \\
 real\_source & Notch + low-pass & 1.641000 & 6.567000 & 33.729000 & 35.911000 & 1.130000 \\
-real\_source & CNN AE & 9.878000 & 53.689000 & 73.713000 & 120.584000 & 0.668000 \\
-real\_source & BiGRU & 9.530000 & 61.524000 & 80.945000 & 134.238000 & 0.475000 \\
-real\_source & Transformer (3 seeds) & 4.583000 & 21.112000 & 94.521000 & 142.944000 & 0.696000 \\
-real\_source & CNN AE + mean fix (diagnostic) & 1.777000 & 3.678000 & 31.052000 & 41.229000 & 0.604000 \\
-real\_source & BiGRU + mean fix (diagnostic) & 3.178000 & 7.408000 & 33.508000 & 53.906000 & 0.400000 \\
-real\_source & Transformer + mean fix (diagnostic) & 3.075000 & 5.449000 & 35.566000 & 37.929000 & 0.687000 \\
+real\_source & CNN AE & 7.479000 & 25.388000 & 63.764000 & 117.752000 & 0.725000 \\
+real\_source & BiGRU & 9.978000 & 62.406000 & 103.084000 & 149.141000 & 0.589000 \\
+real\_source & Transformer (3 seeds) & 4.275000 & 21.910000 & 105.055000 & 146.469000 & 0.697000 \\
+real\_source & CNN AE + mean fix (diagnostic) & 1.379000 & 5.743000 & 18.312000 & 32.768000 & 0.656000 \\
+real\_source & BiGRU + mean fix (diagnostic) & 2.023000 & 8.113000 & 18.047000 & 29.209000 & 0.479000 \\
+real\_source & Transformer + mean fix (diagnostic) & 3.785000 & 6.837000 & 42.733000 & 47.433000 & 0.686000 \\
 real\_source & Clean (target) & 0.046000 & 0.150000 & 0.276000 & 0.287000 & 0.000000 \\
-mixed & No filter (corrupted) & 2.366000 & 7.671000 & 34.128000 & 36.494000 & 4.787000 \\
-mixed & Notch + low-pass & 2.127000 & 5.408000 & 21.352000 & 41.636000 & 1.518000 \\
-mixed & CNN AE & 4.807000 & 59.469000 & 73.063000 & 101.939000 & 1.029000 \\
-mixed & BiGRU & 7.055000 & 60.200000 & 89.306000 & 118.988000 & 0.569000 \\
-mixed & Transformer (3 seeds) & 7.864000 & 21.392000 & 102.457000 & 141.320000 & 0.714000 \\
-mixed & CNN AE + mean fix (diagnostic) & 1.666000 & 4.817000 & 32.932000 & 45.862000 & 0.985000 \\
-mixed & BiGRU + mean fix (diagnostic) & 1.673000 & 5.624000 & 21.133000 & 47.857000 & 0.493000 \\
-mixed & Transformer + mean fix (diagnostic) & 4.084000 & 7.429000 & 27.692000 & 36.484000 & 0.706000 \\
+mixed & No filter (corrupted) & 2.443000 & 7.001000 & 30.928000 & 36.905000 & 4.787000 \\
+mixed & Notch + low-pass & 2.179000 & 3.531000 & 24.538000 & 36.807000 & 1.517000 \\
+mixed & CNN AE & 5.590000 & 33.119000 & 65.440000 & 143.648000 & 1.057000 \\
+mixed & BiGRU & 7.124000 & 37.641000 & 63.199000 & 98.861000 & 0.618000 \\
+mixed & Transformer (3 seeds) & 5.958000 & 21.204000 & 122.893000 & 154.812000 & 0.709000 \\
+mixed & CNN AE + mean fix (diagnostic) & 2.474000 & 8.646000 & 23.474000 & 36.002000 & 1.014000 \\
+mixed & BiGRU + mean fix (diagnostic) & 2.315000 & 7.887000 & 42.185000 & 58.502000 & 0.550000 \\
+mixed & Transformer + mean fix (diagnostic) & 3.474000 & 8.240000 & 18.194000 & 25.898000 & 0.700000 \\
 mixed & Clean (target) & 0.046000 & 0.150000 & 0.276000 & 0.287000 & 0.000000 \\
 fan (unseen source) & No filter (corrupted) & 9.178000 & 21.867000 & 55.309000 & 120.505000 & 4.558000 \\
 fan (unseen source) & Notch + low-pass & 8.939000 & 21.836000 & 57.162000 & 102.356000 & 3.747000 \\
-fan (unseen source) & CNN AE & 11.188000 & 33.874000 & 99.724000 & 136.550000 & 2.312000 \\
-fan (unseen source) & BiGRU & 14.053000 & 56.291000 & 72.073000 & 119.561000 & 1.585000 \\
-fan (unseen source) & Transformer (3 seeds) & 13.112000 & 32.627000 & 120.479000 & 151.806000 & 1.256000 \\
-fan (unseen source) & CNN AE + mean fix (diagnostic) & 7.239000 & 23.197000 & 37.738000 & 69.471000 & 2.285000 \\
-fan (unseen source) & BiGRU + mean fix (diagnostic) & 9.326000 & 12.347000 & 55.513000 & 90.395000 & 1.545000 \\
-fan (unseen source) & Transformer + mean fix (diagnostic) & 12.990000 & 13.750000 & 51.620000 & 101.104000 & 1.246000 \\
+fan (unseen source) & CNN AE & 11.733000 & 57.026000 & 58.436000 & 122.410000 & 2.362000 \\
+fan (unseen source) & BiGRU & 10.636000 & 63.402000 & 96.189000 & 123.489000 & 1.595000 \\
+fan (unseen source) & Transformer (3 seeds) & 12.701000 & 38.218000 & 83.658000 & 129.623000 & 1.251000 \\
+fan (unseen source) & CNN AE + mean fix (diagnostic) & 6.976000 & 17.764000 & 57.562000 & 101.067000 & 2.320000 \\
+fan (unseen source) & BiGRU + mean fix (diagnostic) & 9.443000 & 20.175000 & 49.195000 & 83.940000 & 1.565000 \\
+fan (unseen source) & Transformer + mean fix (diagnostic) & 11.803000 & 17.663000 & 44.923000 & 86.349000 & 1.240000 \\
 fan (unseen source) & Clean (target) & 0.046000 & 0.150000 & 0.276000 & 0.287000 & 0.000000 \\
 \bottomrule
 \end{tabular}

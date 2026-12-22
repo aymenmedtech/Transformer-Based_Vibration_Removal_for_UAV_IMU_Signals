@@ -80,14 +80,28 @@ The ablation configurations set the frequency weight to 0 (`transformer_nofreq.y
 decrease until the learning rate reaches 0 (epochs 100–120). The validation Fault cross-entropy rises after about
 epoch 30 (over-confidence on a small training set).*
 
-## 5. Historical results (protocol v1; not current benchmark evidence)
+## 5. Results on the corrected protocol (version 2)
+
+All models were retrained on version 2 data (±5% jitter, disjoint train/test frequency bands) on 22 Dec 2026, with the
+same configs and 120 epochs (Transformer: 3 seeds). SNR gain in dB:
+
+| Test set | Notch + low-pass | CNN AE | BiGRU | Transformer | no freq. loss | no fault head |
+|---|---|---|---|---|---|---|
+| test_main / all cases | 6.4 | 12.0 | 16.1 | 15.3 ± 0.0 | 13.6 | 16.3 |
+| test_main / time_varying | 12.9 | 16.9 | 19.7 | **22.6 ± 0.1** | 19.4 | 23.4 |
+| test_main / overlap | 2.9 | 8.3 | 13.0 | 12.3 ± 0.1 | 10.8 | 13.0 |
+| test_unseen_freq (65/95/130 Hz) | 14.1 | 17.8 | 20.5 | **23.9 ± 0.1** | 19.7 | 25.4 |
+| test_unseen_source / fan | 1.2 | 7.0 | 9.5 | **10.8 ± 0.1** | 9.6 | 11.8 |
+
+Fault-class F1 on `test_main`: Transformer 0.79 ± 0.02 (BiGRU 0.53); on the fan it stays low (0.16). The version 1 run
+below gave nearly the same Transformer numbers (15.2 / 23.7 dB), so the frequency overlap did not inflate them.
+
+## 6. Historical results (protocol v1)
 
 The results below were measured using the earlier generator protocol (±20% frequency
 jitter). That caused the held-out nominal frequency bands to overlap the training
 bands, so the `test_unseen_freq` result is not a valid unseen-frequency measurement.
-The checked-in checkpoints are consequently legacy artifacts and must not be evaluated
-against the corrected data protocol. Rebuild the dataset and retrain before presenting
-any of these values as current results. The table is retained only as a historical
+The checkpoints have since been retrained on version 2 (section 5). The table is retained only as a historical
 record of the earlier runs.
 
 The evaluator reports per-class Fault F1 and boundary precision/recall at a 100 ms
@@ -123,7 +137,7 @@ What this shows:
   set has a different kind of fault signature than anything in training.
 * The 3 seeds differ by at most 0.4 dB, so the ranking is not luck.
 
-## 6. Limitations (my paragraph)
+## 7. Limitations (my paragraph)
 The Fault head overfits: training cross-entropy goes to 0 and validation cross-entropy rises, and its F1 on a
 fault source it has never seen (fan) is poor. There are only 2553 training windows, and they are fixed. Generating
 new vibration for each epoch with `inject()` (on-the-fly augmentation), label smoothing, or a smaller Fault head would

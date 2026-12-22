@@ -1,0 +1,11 @@
+checkpoint,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,snr_gain_db,f1_normal,f1_fault,boundary_mae_samples,boundary_mae_seconds,boundary_precision_100ms,boundary_recall_100ms,boundary_f1_100ms
+bigru_seed42,test_main,time_varying,153,1.0069,1.4379,19.699,0.7514,0.2858,45.8056,0.0477,0.0576,0.2466,0.0934
+bigru_seed42,test_main,overlap,153,2.8102,3.5568,13.0045,0.7978,0.3813,34.0476,0.0355,0.0587,0.4257,0.1031
+bigru_seed42,test_main,broadband,153,1.1613,1.5536,19.6632,0.697,0.3564,43.6462,0.0455,0.0724,0.4062,0.1229
+bigru_seed42,test_main,real_source,153,1.5076,1.4852,17.5738,0.3361,0.7424,,,0.0,0.0,0.0
+bigru_seed42,test_main,ALL,612,1.7701,2.1987,16.113,0.7033,0.5286,40.4329,0.0421,0.0494,0.3612,0.0869
+bigru_seed42,test_unseen_freq,time_varying,612,1.0632,1.4589,20.4922,0.7605,0.3367,39.0699,0.0407,0.0658,0.3126,0.1087
+bigru_seed42,test_unseen_freq,ALL,612,1.0632,1.4589,20.4922,0.7605,0.3367,39.0699,0.0407,0.0658,0.3126,0.1087
+bigru_seed42,test_unseen_source,real_source (fan),306,3.8287,5.1517,9.5294,0.4632,0.4382,,,0.0,0.0,0.0
+bigru_seed42,test_unseen_source,real_source (mendeley),306,1.1861,1.5812,19.9658,0.3656,0.7652,,,0.0,0.0,0.0
+bigru_seed42,test_unseen_source,ALL,612,2.8343,3.8105,12.2504,0.4295,0.634,,,0.0,0.0,0.0

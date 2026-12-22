@@ -1,11 +1,11 @@
 model,seed,run,test_set,case,n_windows,rmse_acc_mps2,rmse_gyro_radps,rmse_acc_in_mps2,rmse_gyro_in_radps,snr_gain_db,snr_gain_median_window_db,frac_windows_worse_than_input,pred_fingerprint
-cnn_ae,42,cnn_ae_seed42,test_main,time_varying,153,1.1399,1.3394,9.291,14.183,19.682,19.64,0.0065359,10.405
-cnn_ae,42,cnn_ae_seed42,test_main,overlap,153,4.6434,6.4482,10.572,17.281,8.1291,7.6851,0,10.72
-cnn_ae,42,cnn_ae_seed42,test_main,broadband,153,1.5218,1.8852,10.274,15.576,17.731,16.949,0,10.663
-cnn_ae,42,cnn_ae_seed42,test_main,real_source,153,1.6642,1.5332,9.1392,13.139,16.992,16.878,0,10.552
-cnn_ae,42,cnn_ae_seed42,test_main,ALL,612,2.6432,3.5099,9.8383,15.125,12.269,15.578,0.001634,10.585
-cnn_ae,42,cnn_ae_seed42,test_unseen_freq,time_varying,612,1.1528,1.3201,10.754,15.79,20.749,19.972,0,10.56
-cnn_ae,42,cnn_ae_seed42,test_unseen_freq,ALL,612,1.1528,1.3201,10.754,15.79,20.749,19.972,0,10.56
-cnn_ae,42,cnn_ae_seed42,test_unseen_source,real_source (fan),306,5.2343,7.1078,10.708,15.97,6.7618,5.6011,0,10.91
-cnn_ae,42,cnn_ae_seed42,test_unseen_source,real_source (mendeley),306,1.5181,1.8903,11.1,16.261,18.192,18.185,0,10.508
-cnn_ae,42,cnn_ae_seed42,test_unseen_source,ALL,612,3.8538,5.2007,10.906,16.116,9.5605,9.4183,0,10.709
+cnn_ae,42,cnn_ae_seed42,test_main,time_varying,153,1.4321,1.9524,9.291,14.183,16.905,14.991,0.013072,10.307
+cnn_ae,42,cnn_ae_seed42,test_main,overlap,153,4.5766,6.2901,10.572,17.281,8.3139,6.4692,0,10.569
+cnn_ae,42,cnn_ae_seed42,test_main,broadband,153,1.7481,2.3321,10.274,15.576,16.126,13.798,0,10.595
+cnn_ae,42,cnn_ae_seed42,test_main,real_source,153,1.8619,2.0768,9.1392,13.139,15.176,12.906,0,10.483
+cnn_ae,42,cnn_ae_seed42,test_main,ALL,612,2.7166,3.6445,9.8383,15.125,11.975,11.793,0.003268,10.488
+cnn_ae,42,cnn_ae_seed42,test_unseen_freq,time_varying,612,1.4653,1.9633,10.754,15.79,17.84,15.443,0.001634,10.476
+cnn_ae,42,cnn_ae_seed42,test_unseen_freq,ALL,612,1.4653,1.9633,10.754,15.79,17.84,15.443,0.001634,10.476
+cnn_ae,42,cnn_ae_seed42,test_unseen_source,real_source (fan),306,5.0965,6.9384,10.708,15.97,6.9792,5.4426,0.003268,10.711
+cnn_ae,42,cnn_ae_seed42,test_unseen_source,real_source (mendeley),306,1.745,2.3305,11.1,16.261,16.602,15.246,0,10.443
+cnn_ae,42,cnn_ae_seed42,test_unseen_source,ALL,612,3.8092,5.1755,10.906,16.116,9.6234,8.239,0.001634,10.577
